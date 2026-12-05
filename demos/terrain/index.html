@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CDLOD terrain, live in the browser</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0b0f14; color: #e6edf3; font: 13px/1.4 ui-monospace, Menlo, Consolas, monospace; overflow: hidden; }
+  canvas { display: block; width: 100%; height: 100%; }
+  #hud { position: fixed; top: 12px; left: 12px; padding: 10px 12px; background: rgba(11,15,20,.72); border: 1px solid #2a3340; border-radius: 6px; min-width: 210px; }
+  #hud b { font-weight: 500; color: #8fb4ff; }
+  #hud label { display: flex; justify-content: space-between; gap: 12px; margin-top: 6px; align-items: center; }
+  #hud input[type=range] { width: 110px; }
+  #help { position: fixed; bottom: 12px; left: 12px; color: #8b97a6; }
+</style>
+</head>
+<body>
+<div id="hud">
+  <div>FPS <b id="fps">-</b> · frame <b id="ms">-</b> ms</div>
+  <div>Nodes <b id="nodes">-</b> · triangles <b id="tris">-</b></div>
+  <div>Draw calls <b id="calls">-</b> · terrain 4 km</div>
+  <label>Wireframe <input id="wire" type="checkbox"></label>
+  <label>Detail <input id="detail" type="range" min="1" max="4" step="0.25" value="2"></label>
+  <label>Freeze LOD <input id="freeze" type="checkbox"></label>
+</div>
+<div id="help">Click to look around · WASD move · Shift fast · Q/E down/up</div>
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }
+</script>
+<script type="module">
+import * as THREE from 'three';
+
+const WORLD = 4096;          // metres
+const LEVELS = 7;            // 0 = finest
+const GRID = 32;             // quads per node side
+const LEAF = WORLD / (1 << (LEVELS - 1)); // size of the largest node count = 64 m at level 0
+const HEIGHT = 420;
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const sky = new THREE.Color(0x9bb7d4);
+scene.background = sky;
+scene.fog = new THREE.Fog(sky, 900, 3600);
+
+const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.5, 6000);
+camera.position.set(0, 260, 0);
+
+// ---- one grid mesh, instanced for every selected quadtree node ----
+const base = new THREE.PlaneGeometry(1, 1, GRID, GRID);
+base.rotateX(-Math.PI / 2);
+base.translate(0.5, 0, 0.5);
+const geo = new THREE.InstancedBufferGeometry();
+geo.index = base.index;
+geo.setAttribute('position', base.getAttribute('position'));
+const MAX = 2048;
+const aNode = new THREE.InstancedBufferAttribute(new Float32Array(MAX * 4), 4); // x, z, size, level
+aNode.setUsage(THREE.DynamicDrawUsage);
+geo.setAttribute('aNode', aNode);
+geo.instanceCount = 0;
+
+const NOISE = /* glsl */`
+float hash(vec2 p){ p = fract(p*vec2(123.34, 456.21)); p += dot(p, p+45.32); return fract(p.x*p.y); }
+float vnoise(vec2 p){
+  vec2 i = floor(p), f = fract(p);
+  vec2 u = f*f*(3.0-2.0*f);
+  return mix(mix(hash(i), hash(i+vec2(1,0)), u.x), mix(hash(i+vec2(0,1)), hash(i+vec2(1,1)), u.x), u.y);
+}
+float terrainH(vec2 p){
+  float h = 0.0, a = 0.5, f = 0.0011;
+  vec2 q = p;
+  for (int i = 0; i < 7; i++) {
+    float n = vnoise(q*f);
+    h += a * n;
+    a *= 0.5; f *= 2.03;
+    q += vec2(37.1, 11.7);
+  }
+  float ridge = 1.0 - abs(vnoise(p*0.0007 + 9.0)*2.0 - 1.0);
+  h = mix(h, h*ridge*1.6, 0.55);
+  return h * HEIGHT;
+}`;
+
+const uniforms = {
+  uCam: { value: new THREE.Vector3() },
+  uRanges: { value: new Float32Array(LEVELS + 1) },
+  uSun: { value: new THREE.Vector3(0.5, 0.75, 0.35).normalize() },
+};
+
+const material = new THREE.ShaderMaterial({
+  uniforms: { ...uniforms, fogColor: { value: scene.fog.color }, fogNear: { value: scene.fog.near }, fogFar: { value: scene.fog.far } },
+  defines: { HEIGHT: HEIGHT.toFixed(1), GRID: GRID.toFixed(1), LEVELS: LEVELS },
+  vertexShader: /* glsl */`
+    attribute vec4 aNode;
+    uniform vec3 uCam;
+    uniform float uRanges[${LEVELS + 1}];
+    varying vec3 vWorld;
+    varying float vH;
+    ${NOISE}
+    void main(){
+      float size = aNode.z;
+      float level = aNode.w;
+      vec2 local = position.xz;                 // 0..1
+      vec2 w = aNode.xy + local * size;
+      // morph toward the next coarser grid near the end of this level's range
+      float dist = distance(vec3(w.x, 0.0, w.y), vec3(uCam.x, 0.0, uCam.z));
+      float lo = level > 0.5 ? uRanges[int(level) - 1] : 0.0;
+      float hi = uRanges[int(level)];
+      float morphStart = lo + (hi - lo) * 0.7;
+      float k = clamp((dist - morphStart) / (hi - morphStart), 0.0, 1.0);
+      vec2 g = local * GRID;
+      vec2 coarse = floor(g * 0.5 + 0.5) * 2.0 / GRID;     // snap to every second vertex
+      vec2 l2 = mix(local, coarse, k);
+      w = aNode.xy + l2 * size;
+      float h = terrainH(w);
+      // skirt: drop border vertices so cracks between different LOD levels stay hidden
+      if (local.x < 0.001 || local.x > 0.999 || local.y < 0.001 || local.y > 0.999) h -= 3.0 * (level + 1.0);
+      vH = h / HEIGHT;
+      vWorld = vec3(w.x, h, w.y);
+      gl_Position = projectionMatrix * viewMatrix * vec4(vWorld, 1.0);
+    }`,
+  fragmentShader: /* glsl */`
+    uniform vec3 uSun;
+    uniform vec3 fogColor; uniform float fogNear, fogFar;
+    varying vec3 vWorld; varying float vH;
+    ${NOISE}
+    void main(){
+      float e = 2.0;
+      vec3 n = normalize(vec3(terrainH(vWorld.xz - vec2(e,0.0)) - terrainH(vWorld.xz + vec2(e,0.0)), 2.0*e, terrainH(vWorld.xz - vec2(0.0,e)) - terrainH(vWorld.xz + vec2(0.0,e))));
+      float slope = 1.0 - n.y;
+      vec3 grass = vec3(0.24, 0.36, 0.17), rock = vec3(0.42, 0.39, 0.35), snow = vec3(0.93, 0.95, 0.97), sand = vec3(0.66, 0.6, 0.45);
+      vec3 c = mix(sand, grass, smoothstep(0.08, 0.16, vH));
+      c = mix(c, rock, smoothstep(0.18, 0.38, slope + vH*0.25));
+      c = mix(c, snow, smoothstep(0.62, 0.74, vH) * (1.0 - smoothstep(0.35, 0.6, slope)));
+      float d = max(dot(n, uSun), 0.0);
+      vec3 col = c * (0.28 + 0.85 * d);
+      float dist = length(vWorld - cameraPosition);
+      float f = smoothstep(fogNear, fogFar, dist);
+      gl_FragColor = vec4(mix(col, fogColor, f), 1.0);
+    }`,
+});
+const mesh = new THREE.Mesh(geo, material);
+mesh.frustumCulled = false;
+scene.add(mesh);
+
+// ---- CDLOD quadtree selection ----
+const ranges = new Float32Array(LEVELS + 1);
+let detail = 2;
+function updateRanges(){
+  for (let l = 0; l < LEVELS; l++) ranges[l] = LEAF * Math.pow(2, l) * detail * (l === 0 ? 1.0 : 1.0) ;
+  ranges[LEVELS] = 1e9;
+  uniforms.uRanges.value.set(ranges);
+  material.uniforms.uRanges.value = ranges;
+}
+updateRanges();
+
+const frustum = new THREE.Frustum();
+const projView = new THREE.Matrix4();
+const box = new THREE.Box3();
+let count = 0, tris = 0;
+const maxLevel = LEVELS - 1;
+
+function select(x, z, size, level, cam){
+  box.min.set(x, 0, z); box.max.set(x + size, HEIGHT, z + size);
+  if (!frustum.intersectsBox(box)) return;
+  const cx = Math.max(x, Math.min(cam.x, x + size));
+  const cz = Math.max(z, Math.min(cam.z, z + size));
+  const dy = cam.y > HEIGHT ? cam.y - HEIGHT : 0;
+  const dist = Math.hypot(cx - cam.x, cz - cam.z, dy);
+  if (level === 0 || dist > ranges[level - 1]) {
+    if (count < MAX) {
+      const i = count++ * 4;
+      aNode.array[i] = x; aNode.array[i + 1] = z; aNode.array[i + 2] = size; aNode.array[i + 3] = level;
+    }
+    return;
+  }
+  const h = size / 2;
+  select(x, z, h, level - 1, cam);
+  select(x + h, z, h, level - 1, cam);
+  select(x, z + h, h, level - 1, cam);
+  select(x + h, z + h, h, level - 1, cam);
+}
+function rebuild(){
+  projView.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+  frustum.setFromProjectionMatrix(projView);
+  count = 0;
+  const half = WORLD / 2, top = WORLD;
+  // the world is covered by tiles of the coarsest size
+  const tile = LEAF * Math.pow(2, maxLevel);
+  for (let tx = -half; tx < half; tx += tile)
+    for (let tz = -half; tz < half; tz += tile)
+      select(tx, tz, tile, maxLevel, camera.position);
+  aNode.needsUpdate = true;
+  geo.instanceCount = count;
+  tris = count * GRID * GRID * 2;
+}
+
+// ---- controls ----
+const keys = new Set();
+addEventListener('keydown', e => keys.add(e.code));
+addEventListener('keyup', e => keys.delete(e.code));
+let yaw = 0.6, pitch = -0.28, locked = false;
+renderer.domElement.addEventListener('click', () => renderer.domElement.requestPointerLock?.());
+document.addEventListener('pointerlockchange', () => { locked = document.pointerLockElement === renderer.domElement; });
+addEventListener('mousemove', e => { if (!locked) return; yaw -= e.movementX * 0.002; pitch = Math.max(-1.4, Math.min(1.4, pitch - e.movementY * 0.002)); });
+addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
+
+const $ = id => document.getElementById(id);
+$('wire').onchange = e => { material.wireframe = e.target.checked; };
+$('detail').oninput = e => { detail = parseFloat(e.target.value); updateRanges(); };
+
+let last = performance.now(), acc = 0, frames = 0, frozen = false;
+// expose a tiny hook so a test can fly the camera and read stats
+window.__terrain = { camera, stats: () => ({ nodes: count, tris, calls: renderer.info.render.calls }), set: (x, y, z, yw, pt) => { camera.position.set(x, y, z); yaw = yw ?? yaw; pitch = pt ?? pitch; } };
+
+function frame(now){
+  const dt = Math.min((now - last) / 1000, 0.1); last = now;
+  const speed = (keys.has('ShiftLeft') ? 400 : 120) * dt;
+  const fwd = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
+  const right = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
+  if (keys.has('KeyW')) camera.position.addScaledVector(fwd, speed);
+  if (keys.has('KeyS')) camera.position.addScaledVector(fwd, -speed);
+  if (keys.has('KeyD')) camera.position.addScaledVector(right, speed);
+  if (keys.has('KeyA')) camera.position.addScaledVector(right, -speed);
+  if (keys.has('KeyE')) camera.position.y += speed;
+  if (keys.has('KeyQ')) camera.position.y -= speed;
+  camera.position.x = Math.max(-WORLD/2, Math.min(WORLD/2, camera.position.x));
+  camera.position.z = Math.max(-WORLD/2, Math.min(WORLD/2, camera.position.z));
+  camera.position.y = Math.max(8, camera.position.y);
+  camera.rotation.set(pitch, yaw, 0, 'YXZ');
+  camera.updateMatrixWorld();
+  uniforms.uCam.value.copy(camera.position);
+  material.uniforms.uCam.value.copy(camera.position);
+  frozen = $('freeze').checked;
+  if (!frozen) rebuild();
+  renderer.render(scene, camera);
+  acc += dt; frames++;
+  if (acc >= 0.5) {
+    $('fps').textContent = Math.round(frames / acc);
+    $('ms').textContent = (acc / frames * 1000).toFixed(1);
+    $('nodes').textContent = count;
+    $('tris').textContent = (tris / 1000).toFixed(0) + 'k';
+    $('calls').textContent = renderer.info.render.calls;
+    acc = 0; frames = 0;
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
