@@ -1,4 +1,4 @@
-# webcraft-kit
+# webcraft-kit And Job Hunt India Skill
 
 A Claude skill and an MCP server for building, cloning, reviewing and fixing web UI. It also ships a separate job-hunt skill for India.
 
