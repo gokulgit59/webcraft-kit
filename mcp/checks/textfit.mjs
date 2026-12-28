@@ -49,6 +49,8 @@ export function textFit() {
       if (s.textOverflow === 'ellipsis' || (s.webkitLineClamp && s.webkitLineClamp !== 'none') || (s.maskImage && s.maskImage !== 'none')) break; // shortened on purpose
       const r = box.getBoundingClientRect();
       if (r.width < 8 || r.height < 8) break; // closed panel or screen-reader box
+      // No room for content at all, only padding: the words are swapped for a picture.
+      if (box.clientHeight - parseFloat(s.paddingTop) - parseFloat(s.paddingBottom) < 2) break;
       const left = r.left + scrollX, right = r.right + scrollX, top = r.top + scrollY, bottom = r.bottom + scrollY;
       const w = Math.min(line.right, right) - Math.max(line.left, left), h = Math.min(line.bottom, bottom) - Math.max(line.top, top);
       // A line wholly outside is an off-stage slide or a collapsed part, unless the box

@@ -6,7 +6,7 @@ export function pageChecks() {
   const out = {};
   const list = [];
   const found = (name, els, note) => { out[name] = els.length; for (const el of els.slice(0, 20)) list.push({ check: name, ...wc.mark(el, typeof note === 'function' ? note(el) : note) }); };
-  const shown = el => el.checkVisibility();
+  const shown = el => el.checkVisibility({ visibilityProperty: true });
 
   // Scroll sideways and see. Content wider than the window is harmless if it cannot be scrolled to.
   scrollTo(100000, 0);

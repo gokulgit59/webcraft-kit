@@ -16,7 +16,10 @@ function findControls() {
     const roleButton = el.getAttribute('role') === 'button' && !el.matches('button,input,a[href],summary');
     if (roleButton) {
       if (el.matches('[aria-disabled="true"]')) continue;
-      if (el.tabIndex < 0 && !el.hasAttribute('tabindex')) mouseOnly.push(wc.mark(el, 'role="button" without tabindex: Tab never reaches it'));
+      // Some pages keep the role on a heading that only works on phones; without a hand
+      // cursor or a click handler of its own, do not call it clickable here.
+      const clickable = getComputedStyle(el).cursor === 'pointer' || listens(el, ['click']);
+      if (el.tabIndex < 0 && !el.hasAttribute('tabindex') && clickable) mouseOnly.push(wc.mark(el, 'role="button" without tabindex: Tab never reaches it'));
       else if (el.tabIndex >= 0 && !keyListenerAround(el)) noKeys.push(wc.mark(el, 'no code listens for a key, so Enter does nothing'));
       else if (el.tabIndex >= 0) probes.push({ ...wc.mark(el), kind: 'custom' });
       continue;
