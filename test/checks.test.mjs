@@ -82,6 +82,16 @@ test('loading: accepts pictures that load, with or without a size, early or late
   none(await audit('images-good'), 'broken-images', 'failed-requests', 'console-errors');
 });
 
+test('loading: says so when the page itself is an error page', async () => {
+  assert.equal(issue(await audit('gone'), 'page-status').severity, 'high');
+});
+
+test('one entry for each kind of issue, with the widths it was seen at', async () => {
+  const r = await auditPage(`${site.base}/images-bad`);
+  assert.equal(new Set(r.issues.map(i => i.id)).size, r.issues.length);
+  assert.deepEqual(r.issues.find(i => i.id === 'failed-requests').elements.length > 0, true);
+});
+
 test('layout shift: found when content is pushed down, not when space was kept', async () => {
   const bad = await audit('shift-bad');
   assert.ok(issue(bad, 'layout-shift'));

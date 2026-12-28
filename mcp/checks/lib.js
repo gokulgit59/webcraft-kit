@@ -16,7 +16,7 @@ export function installHelpers() {
   const shifts = [];
   try {
     new PerformanceObserver(list => {
-      for (const e of list.getEntries()) if (!e.hadRecentInput) shifts.push({ value: e.value, time: e.startTime, nodes: (e.sources || []).map(s => s.node).filter(Boolean) });
+      for (const e of list.getEntries()) if (!e.hadRecentInput) shifts.push({ value: e.value, time: e.startTime, sources: (e.sources || []).filter(s => s.node).map(s => ({ node: s.node, dx: Math.round(s.currentRect.x - s.previousRect.x), dy: Math.round(s.currentRect.y - s.previousRect.y) })) });
     }).observe({ type: 'layout-shift', buffered: true });
   } catch { /* not supported */ }
 

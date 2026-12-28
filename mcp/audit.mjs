@@ -26,9 +26,10 @@ async function scrollThrough() {
 }
 
 async function settle(page, url) {
-  await page.goto(url, { waitUntil: 'load', timeout: 30000 });
+  const response = await page.goto(url, { waitUntil: 'load', timeout: 30000 });
   await page.waitForLoadState('networkidle', { timeout: 5000 }).catch(() => {});
   await page.waitForTimeout(500);
+  return response?.status() ?? 200;
 }
 
 // A smaller JPEG of a screenshot for the report. Very long pages are cut at the bottom.
@@ -56,7 +57,7 @@ async function auditWidth(browser, lab, url, w, { dir, opts, deep, contrast }) {
   page.on('console', m => { if (m.type() === 'error' && !m.text().startsWith('Failed to load resource')) consoleErrors.push(m.text().slice(0, 200)); });
   page.on('pageerror', e => consoleErrors.push(String(e).slice(0, 200)));
   const net = watchNetwork(page);
-  await settle(page, url);
+  const status = await settle(page, url);
   const shift = await page.evaluate(layoutShift);
   await page.evaluate(scrollThrough);
   await page.waitForTimeout(500);
@@ -68,7 +69,8 @@ async function auditWidth(browser, lab, url, w, { dir, opts, deep, contrast }) {
   const fit = w < 500 ? await page.evaluate(textFit) : null;
   const colours = contrast ? await checkContrast(page, lab) : null;
   const weight = await net.weight();
-  const failed = [...net.failed];
+  // Taken before the keyboard and Enter tests, which block requests and so cause errors of their own.
+  const failed = [...net.failed], errors = [...consoleErrors];
   const keyboard = deep ? await checkKeyboard(page) : null;
   let boxes = await page.evaluate(() => window.__wc.boxes());
   let activation = null;
@@ -79,7 +81,7 @@ async function auditWidth(browser, lab, url, w, { dir, opts, deep, contrast }) {
   }
   const picture = opts.pictures ? await lab.evaluate(thumbnail, { base64: (await readFile(screenshot)).toString('base64'), maxWidth: w < 500 ? 375 : 960, maxHeight: 9000 }) : undefined;
   await ctx.close();
-  return { view: { width: w, screenshot, consoleErrors: [...consoleErrors], ...checks }, found, images, fit, colours, weight, failed, shift, keyboard, activation, boxes, picture, html };
+  return { status, view: { width: w, screenshot, consoleErrors: errors, ...checks }, found, images, fit, colours, weight, failed, shift, keyboard, activation, boxes, picture, html };
 }
 
 async function auditMotion(browser, url, w, opts) {
@@ -117,6 +119,7 @@ function collect(results, motion) {
   }
 
   const r0 = results[0], v0 = r0.view;
+  if (r0.status >= 400) add('page-status', 'high', `The page itself answered with status ${r0.status}, so everything here is about the error page`);
   if (v0.noVisibleFocus) add('focus-style', 'high', `${v0.noVisibleFocus} control(s) with no visible change on focus`, marked(r0, 'noVisibleFocus'));
   if (!v0.viewportMeta) add('viewport-meta', 'high', 'Missing viewport meta');
   if (!v0.lang) add('lang', 'medium', 'Missing html lang');
@@ -170,6 +173,19 @@ function collect(results, motion) {
     if (a.dialogs.length) add('dialog', 'medium', `${a.dialogs.length} dialog(s) that the keyboard cannot use properly`, at(widest, a.dialogs));
   }
   if (motion.length) add('motion', 'medium', `${motion.length} element(s) still move when reduced motion is asked for`, motion.map(({ ref, ...m }) => m));
+
+  // One entry for each kind of issue, listing the widths it was seen at.
+  const merged = [];
+  for (const i of issues) {
+    const same = merged.find(m => m.id === i.id);
+    if (!same) { merged.push(i.width ? { ...i, widths: [i.width] } : i); continue; }
+    same.widths.push(i.width);
+    if ((parseInt(i.issue, 10) || 0) > (parseInt(same.issue, 10) || 0)) same.issue = i.issue;
+    same.elements = unique([...same.elements, ...i.elements]);
+  }
+  for (const m of merged) delete m.width;
+  issues.length = 0;
+  issues.push(...merged);
 
   issues.sort((x, y) => ORDER[x.severity] - ORDER[y.severity]);
   return { issues, couldNotTell, weight };

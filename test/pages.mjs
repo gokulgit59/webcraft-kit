@@ -81,6 +81,7 @@ export async function servePages() {
     const send = (type, body) => res.writeHead(200, { 'content-type': type }).end(body);
     if (req.method === 'POST') { posts.push(req.url); return send('text/plain', 'ok'); }
     if (PAGES[name]) return send('text/html; charset=utf-8', PAGES[name]);
+    if (name === 'gone') return res.writeHead(404, { 'content-type': 'text/html; charset=utf-8' }).end(page('<p>Not here.</p>'));
     if (name === 'ok.svg') return send('image/svg+xml', '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><rect width="40" height="40"/></svg>');
     if (name === 'heavy.js') return send('text/javascript', '//' + 'x'.repeat(4 * 1024 * 1024));
     res.writeHead(404).end('not found');

@@ -1,5 +1,6 @@
 // Why each kind of issue matters and how to repair it.
 export const ADVICE = {
+  'page-status': ['Loading', 'The server did not send the page that was asked for. It may be missing, broken, or refusing automated visitors.', 'Check the address, and that the server answers it with a 2xx status. If it blocks automated browsers, audit a local or staging copy.'],
   'horizontal-scroll': ['Layout', 'People have to drag sideways to read, and on a phone parts of the page sit out of sight.', 'Find the element that is too wide (marked) and give it max-width: 100%, let flex rows wrap, or let a table scroll inside its own box.'],
   'console-errors': ['Code', 'A script or a resource failed. Part of the page may not work.', 'Open the browser console, repeat the load and fix the first error. Later ones often follow from it.'],
   'failed-requests': ['Loading', 'Something the page asked for did not arrive: a script, a style, a font, a picture or data.', 'Correct the address, or remove the request. Check the server answers it with a 2xx status.'],

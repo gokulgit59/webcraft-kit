@@ -40,14 +40,18 @@ export async function brokenImages() {
 // shifts less than 1 s apart, in a window of at most 5 s.
 export function layoutShift() {
   const wc = window.__wc;
-  let worst = { value: 0, nodes: [] }, win = null;
+  let worst = { value: 0, sources: [] }, win = null;
   for (const s of wc.shifts) {
-    if (!win || s.time - win.last > 1000 || s.time - win.first > 5000) win = { value: 0, first: s.time, last: s.time, nodes: [] };
-    win.value += s.value; win.last = s.time; win.nodes.push(...s.nodes);
-    if (win.value > worst.value) worst = { value: win.value, nodes: [...win.nodes] };
+    if (!win || s.time - win.last > 1000 || s.time - win.first > 5000) win = { value: 0, first: s.time, last: s.time, sources: [] };
+    win.value += s.value; win.last = s.time; win.sources.push(...s.sources);
+    if (win.value > worst.value) worst = { value: win.value, sources: [...win.sources] };
   }
-  const elements = [...new Set(worst.nodes.map(n => n.nodeType === 1 ? n : n.parentElement))].filter(n => n?.isConnected).slice(0, 5);
-  return { value: Math.round(worst.value * 1000) / 1000, elements: elements.map(el => wc.mark(el, 'moved while the page loaded')) };
+  const moved = new Map();
+  for (const { node, dx, dy } of worst.sources) {
+    const el = node.nodeType === 1 ? node : node.parentElement;
+    if (el?.isConnected && !moved.has(el)) moved.set(el, Math.abs(dy) >= Math.abs(dx) ? `${Math.abs(dy)}px ${dy > 0 ? 'down' : 'up'}` : `${Math.abs(dx)}px sideways`);
+  }
+  return { value: Math.round(worst.value * 1000) / 1000, elements: [...moved].slice(0, 5).map(([el, by]) => wc.mark(el, `moved ${by} while the page loaded`)) };
 }
 
 // Only movement counts: fades and colour changes do not trouble people who ask for less motion.
