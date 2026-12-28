@@ -22,8 +22,34 @@ function pageChecks() {
   let tiny = 0; const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   while (walker.nextNode()) { const n = walker.currentNode; if (n.textContent.trim().length > 2 && n.parentElement) { const fs = parseFloat(getComputedStyle(n.parentElement).fontSize); if (fs && fs < 12) tiny++; } }
   out.textUnder12px = tiny;
-  out.focusOutlineRemoved = [...document.querySelectorAll('a[href],button')].slice(0, 50).filter(e => { const s = getComputedStyle(e); return s.outlineStyle === 'none' && s.boxShadow === 'none' && s.outlineWidth === '0px' && false; }).length;
+  out.noVisibleFocus = countNoVisibleFocus();
   return out;
+
+  // Focus each control and compare computed styles before and after. A control with
+  // no difference on itself, its parent, next sibling or children shows no focus state.
+  function countNoVisibleFocus() {
+    const PROPS = ['boxShadow', 'borderTopColor', 'borderBottomColor', 'borderTopWidth', 'borderBottomWidth', 'backgroundColor', 'backgroundImage', 'color', 'textDecorationLine', 'textDecorationColor', 'transform', 'opacity', 'filter', 'content', 'width', 'height'];
+    const styleOf = el => [null, '::before', '::after'].map(pseudo => {
+      const s = getComputedStyle(el, pseudo);
+      const outline = s.outlineStyle === 'none' || s.outlineWidth === '0px' ? 'none' : `${s.outlineStyle} ${s.outlineWidth} ${s.outlineColor}`;
+      return [outline, ...PROPS.map(k => s[k])].join('|');
+    }).join('/');
+    const freeze = document.createElement('style');
+    freeze.textContent = '*,*::before,*::after{transition:none!important}';
+    document.head.append(freeze);
+    document.activeElement?.blur();
+    let count = 0;
+    for (const el of [...document.querySelectorAll('a[href],button,input,select,textarea,[role=button],[tabindex="0"]')].slice(0, 50)) {
+      const near = [el, el.parentElement, el.nextElementSibling, ...[...el.children].slice(0, 5)].filter(Boolean);
+      const before = near.map(styleOf);
+      el.focus({ preventScroll: true, focusVisible: true });
+      if (document.activeElement !== el) continue; // hidden or disabled
+      if (near.every((n, i) => styleOf(n) === before[i])) count++;
+      el.blur();
+    }
+    freeze.remove();
+    return count;
+  }
 }
 
 export async function auditPage(url, opts = {}) {
@@ -64,6 +90,7 @@ export async function auditPage(url, opts = {}) {
     if (r.width === 375 && r.targetsUnder24px) issues.push({ severity: 'medium', width: r.width, issue: `${r.targetsUnder24px} tap target(s) under 24px` });
   }
   const r0 = results[0];
+  if (r0.noVisibleFocus) issues.push({ severity: 'high', issue: `${r0.noVisibleFocus} control(s) with no visible change on focus` });
   if (!r0.viewportMeta) issues.push({ severity: 'high', issue: 'Missing viewport meta' });
   if (!r0.lang) issues.push({ severity: 'medium', issue: 'Missing html lang' });
   if (r0.h1Count !== 1) issues.push({ severity: 'medium', issue: `${r0.h1Count} h1 elements (expected 1)` });
