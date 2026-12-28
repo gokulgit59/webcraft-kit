@@ -1,0 +1,30 @@
+<!doctype html>
+<!-- Broken on purpose. Used by the tests and by the example in the README. -->
+<html>
+<head>
+<meta charset="utf-8">
+<title>Broken on purpose</title>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; margin: 0; padding: 24px; color: #1c2024; }
+  h2 { background: linear-gradient(90deg, #8b5cf6, #ec4899); -webkit-background-clip: text; background-clip: text; color: transparent; font-size: 40px; font-weight: 800; margin: 0 0 8px; }
+  .plans { width: 900px; display: flex; gap: 16px; }
+  .plan { flex: 1; border: 1px solid #d0d4d9; border-radius: 12px; padding: 16px; }
+  .fine { font-size: 10px; color: #6b7280; }
+  a, button { outline: none; }
+  .x { width: 16px; height: 16px; padding: 0; border: 1px solid #999; transition: all .3s; }
+</style>
+</head>
+<body>
+  <h2>Supercharge your invoices 🚀</h2>
+  <p>Seamless billing that feels like magic!</p>
+  <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='80'%3E%3Crect width='320' height='80' rx='12' fill='%23ede9fe'/%3E%3C/svg%3E" width="320" height="80">
+  <div class="plans">
+    <div class="plan"><h4>Starter</h4><p>5 invoices a month</p><a href="#starter">Choose Starter</a></div>
+    <div class="plan"><h4>Team</h4><p>50 invoices a month</p><a href="#team">Choose Team</a></div>
+    <div class="plan"><h4>Company</h4><p>No limit</p><a href="#company">Choose Company</a></div>
+  </div>
+  <p><input type="email" placeholder="Email"> <button class="x"></button></p>
+  <p class="fine">Prices exclude tax. Cancel at any time.</p>
+  <script>console.error('pricing: could not load plans');</script>
+</body>
+</html>
