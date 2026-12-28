@@ -1,11 +1,12 @@
 {
   "name": "webcraft-kit",
   "version": "0.1.0",
-  "description": "A Claude skill and MCP server for building, cloning, reviewing and fixing web UI: AI-look scan, live page audit with Playwright, and guideline references.",
+  "description": "A Claude skill and MCP server for building, cloning, reviewing and fixing web UI: AI-look scan, live page audit with Playwright (MCP tool or command line), and guideline references.",
   "type": "module",
   "license": "MIT",
   "author": "Gokul Senthil",
   "bin": {
+    "webcraft": "mcp/cli.mjs",
     "webcraft-mcp": "mcp/server.mjs"
   },
   "files": [

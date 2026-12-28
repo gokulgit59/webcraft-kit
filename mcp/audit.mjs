@@ -233,7 +233,7 @@ export async function auditPage(url, opts = {}) {
     },
     slop: slopScan(results[0].html),
     viewports: results.map(r => r.view),
-    ...(opts.pictures ? { pictures: results.map(r => ({ width: r.view.width, ...r.picture })) } : {}),
+    ...(opts.pictures ? { pictures: results.map(r => ({ ...r.picture, view: r.view.width })) } : {}),
     notChecked: ['screen reader behaviour', 'real-device touch behaviour', 'anything behind a click, a form or a login', 'movement drawn by scripts on a canvas or by changing styles'],
   };
 }

@@ -83,6 +83,12 @@ e.addEventListener('click', () => help.showModal());
   'motion-good': page(`<div class="slide">A banner that rests when asked</div><div class="fade">Fades only</div>`, `.slide,.fade{width:300px;height:100px;background:#eee}@media (prefers-reduced-motion:no-preference){.slide{animation:go 2s linear infinite alternate}}.fade{animation:f 2s infinite alternate}@keyframes go{to{transform:translateX(40px)}}@keyframes f{to{opacity:.8}}`),
 };
 
+// Markup in every place the report copies from: title, text, console, address.
+PAGES.hostile = `<!doctype html><html><head><title>&lt;script&gt;alert(1)&lt;/script&gt;"'</title></head><body>
+<p style="color:#bbb">&lt;img src=x onerror=alert(1)&gt; pale words</p>
+<img src="/x.png&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;">
+<script>console.error('<img src=x onerror=alert(1)>');</script></body></html>`;
+
 export async function servePages() {
   const posts = [];
   const server = createServer((req, res) => {
@@ -96,5 +102,5 @@ export async function servePages() {
     res.writeHead(404).end('not found');
   });
   await new Promise((ok, fail) => server.once('error', fail).listen(0, '127.0.0.1', ok));
-  return { base: `http://127.0.0.1:${server.address().port}`, posts, close: () => { server.closeAllConnections(); server.close(); } };
+  return { base: `http://127.0.0.1:${server.address().port}`, posts, add: (name, html) => { PAGES[name] = html; }, close: () => { server.closeAllConnections(); server.close(); } };
 }
