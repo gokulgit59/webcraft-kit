@@ -26,7 +26,7 @@ export function loadError(e, url) {
     [/Download is starting/, 'The address is a file to download, not a page.'],
     [/page\.goto: Timeout/, `The page at ${host} did not finish loading within 30 seconds.`],
   ].find(([pattern]) => pattern.test(why));
-  return known ? `${known[1]} (${why.match(/net::\w+|Timeout \d+ms|Download is starting/)?.[0] ?? why})` : `Audit failed: ${why}`;
+  return `Audit failed: ${known ? `${known[1]} (${why.match(/net::\w+|Timeout \d+ms|Download is starting/)?.[0] ?? why})` : why}`;
 }
 
 export function browserError(e) {
