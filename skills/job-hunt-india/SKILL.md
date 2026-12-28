@@ -60,7 +60,7 @@ If connected:
 For portal-only jobs, list the links and the exact answers to paste (notice period, CTC, experience).
 
 ## Step 7. Offer a scheduled task
-Offer: "Want me to repeat this search every few days and draft emails for new matches?" If yes and a scheduling tool is available, create a scheduled task (e.g. every Monday and Thursday morning IST) whose prompt says: role, city, years, links, the scores, "India only", "draft only, never send without my approval", and "skip companies already applied to (see the tracker)". Tell the user which approval setting the task got. If no scheduling tool is available, say so.
+Offer: "Want me to repeat this search every few days and draft emails for new matches?" If yes and a scheduling tool is available, create a scheduled task (e.g. every Monday and Thursday morning IST) whose prompt says: role, city, years, links, the scores, "India only", "draft only, never send without my approval", and the companies and roles already applied to, with dates. A scheduled run cannot see this chat, so write them into the prompt, or keep the tracker in a file or project doc that the run can read and name it there. Each run adds its drafts to that tracker, or says which to add. Tell the user which approval setting the task got. If no scheduling tool is available, say so.
 
 ## Step 8. Keep a tracker
 Keep a running table in the chat (and in a file or project doc if the user wants): date, company, title, city, how applied, status (drafted / sent / replied / interview / rejected). On later runs, read it first and never email the same company twice for the same role within 30 days.

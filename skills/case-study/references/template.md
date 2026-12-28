@@ -26,4 +26,4 @@ Replace each line in brackets. Delete a part's heading rather than filling it wi
 
 Weak: "Spearheaded a cutting-edge terrain system that massively boosted performance."
 
-Stronger, when these are the facts: "Terrain for a browser demo. I wrote the level-of-detail selection and the vertex shader. Distant ground uses larger grid cells, so the whole 4 km square is one draw call."
+Stronger, when these are the facts: "Terrain for a browser demo. I wrote the level-of-detail selection and the vertex shader. Every patch of ground is the same grid drawn with instancing, so the whole 4 km square is one draw call, and distant patches are larger, so they need fewer triangles."
