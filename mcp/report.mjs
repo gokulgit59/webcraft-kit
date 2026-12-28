@@ -125,7 +125,7 @@ export function renderReport(result) {
 <p>${esc(result.title)}<br><span class="meta">${esc(result.url)} · checked ${esc(result.checkedAt.slice(0, 16).replace('T', ' '))} UTC</span></p>
 <ul class="counts">
 <li><b>${count('high')}</b> high</li><li><b>${count('medium')}</b> medium</li><li><b>${count('low')}</b> low</li>
-<li><b>${kb >= 1024 ? (kb / 1024).toFixed(1) + ' MB' : kb + ' KB'}</b> ${result.measured.requests} requests</li>
+<li><b>${kb >= 1024 ? (kb / 1024).toFixed(1) + ' MB' : kb + ' KB'}</b> ${result.measured.requests} ${result.measured.requests === 1 ? 'request' : 'requests'}</li>
 <li><b>${result.measured.layoutShift}</b> layout shift</li>
 </ul>
 <p>Automated checks find some faults, not all. A page with nothing listed here can still be hard to use.</p>
