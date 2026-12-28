@@ -3,9 +3,11 @@
 Your own folder has installed packages, environment variables and build output that a stranger does not have.
 
 ```bash
+repo=$(git rev-parse --show-toplevel)
+sub=$(git rev-parse --show-prefix)   # empty unless the README is in a subfolder
 dir=$(mktemp -d)
-git clone --depth 1 "file://$PWD" "$dir/copy"
-cd "$dir/copy"
+git clone --depth 1 "file://$repo" "$dir/copy"
+cd "$dir/copy/$sub"
 # now type the README's commands, one at a time, as written
 ```
 

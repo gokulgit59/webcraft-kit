@@ -1,6 +1,6 @@
 # Large terrain: distance-based levels of detail
 
-The method is CDLOD (Filip Strugar, "Continuous Distance-Dependent Level of Detail"). A working example in one HTML file is in this repository at `demos/terrain`; with the plugin installed it is at `${CLAUDE_PLUGIN_ROOT}/demos/terrain/index.html`.
+The method is CDLOD (Filip Strugar, "Continuous Distance-Dependent Level of Detail"). A working example in one HTML file is in the webcraft-kit repository at `demos/terrain`. From this skill's folder that is `../../demos/terrain/index.html`; a skill copied on its own does not have it (https://github.com/gokulgit59/webcraft-kit/tree/main/demos/terrain).
 
 What the example does:
 - A quadtree over the world. A node splits into four while the camera is closer than the range of the finer level. Nodes outside the view frustum are skipped.

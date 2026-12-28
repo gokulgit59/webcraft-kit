@@ -14,7 +14,7 @@ The page comes first. The scene is one part of it and must be safe to lose.
    - Download for the scene (library, models, textures): under 2 MB compressed.
    - Device pixel ratio: capped at 2 on desktop, 1.5 on phones.
    - Draw calls: under 100 on phones. Instance or merge what repeats.
-3. **Load it after the page.** Text and layout show without it: import the 3D code with `import()` when the scene's box is near the screen, keep a still picture in that box, and keep the picture if WebGL fails.
+3. **Pin the library version** (check the current one with `npm view three version`) and **load it after the page.** Text and layout show without it: import the 3D code with `import()` when the scene's box is near the screen, keep a still picture in that box, and keep the picture if WebGL fails.
 4. **Give it a full life cycle** (`references/lifecycle.md`): start, pause when off screen or in a hidden tab, resize, dispose everything on removal, handle a lost context.
 5. **Respect the visitor.** With `prefers-reduced-motion: reduce`, draw one still frame and move only when the visitor moves it. Do not take over page scroll. Anything the scene says or does must also be reachable as ordinary HTML.
 6. **Phones.** Drag must not trap scrolling (`touch-action: pan-y` on the canvas unless the scene needs both directions), no control may depend on hover or a keyboard, and costly effects (shadows, post-processing) are off first.

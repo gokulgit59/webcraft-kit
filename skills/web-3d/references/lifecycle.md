@@ -27,7 +27,13 @@ export function mountScene(box) {
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   let visible = false;
   let last = 0;
-  const draw = () => renderer.render(scene, camera);
+  const picture = box.querySelector('img, svg'); // the still picture, if any
+  const showPicture = (on) => { if (picture) picture.style.visibility = on ? '' : 'hidden'; };
+  const draw = () => {
+    if (!box.clientWidth || !box.clientHeight) return;
+    renderer.render(scene, camera);
+    showPicture(false); // the canvas is see-through, so the picture would show behind it
+  };
   const tick = (now) => {
     const dt = last ? Math.min((now - last) / 1000, 0.1) : 0; // movement by time, not by frame
     last = now;
@@ -55,9 +61,10 @@ export function mountScene(box) {
   seen.observe(box);
   document.addEventListener('visibilitychange', update);
   still.addEventListener('change', update);
-  const lost = (event) => { event.preventDefault(); renderer.setAnimationLoop(null); };
+  const lost = (event) => { event.preventDefault(); renderer.setAnimationLoop(null); renderer.domElement.style.visibility = 'hidden'; showPicture(true); };
+  const restored = () => { renderer.domElement.style.visibility = ''; update(); };
   renderer.domElement.addEventListener('webglcontextlost', lost);
-  renderer.domElement.addEventListener('webglcontextrestored', update);
+  renderer.domElement.addEventListener('webglcontextrestored', restored);
 
   return () => {
     renderer.setAnimationLoop(null);
@@ -66,11 +73,12 @@ export function mountScene(box) {
     document.removeEventListener('visibilitychange', update);
     still.removeEventListener('change', update);
     renderer.domElement.removeEventListener('webglcontextlost', lost);
-    renderer.domElement.removeEventListener('webglcontextrestored', update);
+    renderer.domElement.removeEventListener('webglcontextrestored', restored);
     disposeTree(scene);
     renderer.dispose();
     renderer.forceContextLoss(); // browsers allow only a limited number of live contexts
     renderer.domElement.remove();
+    showPicture(true);
   };
 }
 
