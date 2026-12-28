@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { mkdtemp, readFile } from 'node:fs/promises';
+import { mkdtemp, readdir, readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -11,7 +11,11 @@ import { serveFixtures } from './serve.mjs';
 import { servePages } from './pages.mjs';
 
 const cli = fileURLToPath(new URL('../mcp/cli.mjs', import.meta.url));
-const run = (...args) => new Promise(done => execFile(process.execPath, [cli, ...args], { maxBuffer: 1 << 24 }, (error, stdout, stderr) => done({ code: error ? error.code : 0, stdout, stderr })));
+// An object as the last argument is passed to execFile, for tests that need their own environment.
+const run = (...args) => new Promise(done => {
+  const options = typeof args.at(-1) === 'object' ? args.pop() : {};
+  execFile(process.execPath, [cli, ...args], { maxBuffer: 1 << 24, ...options }, (error, stdout, stderr) => done({ code: error ? error.code : 0, stdout, stderr }));
+});
 let site, pages, dir;
 test.before(async () => { site = await serveFixtures(); pages = await servePages(); dir = await mkdtemp(join(tmpdir(), 'webcraft-test-')); });
 test.after(() => { site?.close(); pages?.close(); });
@@ -42,6 +46,33 @@ test('command line: exit code 2 when the audit cannot run or the arguments are w
     assert.equal(r.code, 2, args.join(' '));
     assert.ok(r.stderr.length > 10, args.join(' '));
   }
+});
+
+test('command line: errors say in plain words what to do', async () => {
+  const cases = [
+    ['localhost:3000', /Write the address in full: http:\/\/localhost:3000/],
+    ['example.com', /Write the address in full: https:\/\/example\.com/],
+    ['http://nope.invalid/', /No server was found for nope\.invalid/],
+    ['http://127.0.0.1:1/', /does not open this port/],
+  ];
+  for (const [url, message] of cases) assert.match((await run(url)).stderr, message, url);
+  assert.match((await run(`${site.base}/good.html`, '--out', dir)).stderr, /is a folder/);
+});
+
+test('command line: a missing browser says what to install', async () => {
+  const env = { ...process.env, WEBCRAFT_CHROMIUM: join(dir, 'no-such-chrome') };
+  assert.match((await run(`${site.base}/good.html`, { env })).stderr, /WEBCRAFT_CHROMIUM/);
+  delete env.WEBCRAFT_CHROMIUM;
+  env.PLAYWRIGHT_BROWSERS_PATH = join(dir, 'no-browsers');
+  assert.match((await run(`${site.base}/good.html`, { env })).stderr, /npx playwright@[\d.]+ install chromium/);
+});
+
+test('command line: no screenshots are left in the temp folder unless --json names them', async () => {
+  const tmp = await mkdtemp(join(dir, 'tmp-'));
+  const env = { ...process.env, TMPDIR: tmp, TEMP: tmp, TMP: tmp };
+  assert.equal((await run(`${site.base}/good.html`, { env })).code, 0);
+  await run('http://nope.invalid/', { env });
+  assert.deepEqual((await readdir(tmp)).filter(n => n.startsWith('webcraft-')), []);
 });
 
 test('report: everything that came from the audited page is escaped', async () => {

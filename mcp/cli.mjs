@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 // Audit one page from a terminal or a CI job, without an AI client.
-import { writeFile, mkdir } from 'node:fs/promises';
+import { writeFile, mkdir, rm, stat } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { auditPage, compact } from './audit.mjs';
 import { renderReport } from './report.mjs';
+import { addressError } from './errors.mjs';
 
 const HELP = `Usage: webcraft <url> [options]
 
@@ -46,10 +47,14 @@ async function main() {
   const level = values['fail-on'];
   if (positionals.length !== 1 || (level !== undefined && !LEVELS.includes(level))) { console.error(HELP); return 2; }
   const url = positionals[0];
-  if (!URL.canParse(url)) { console.error(`Not a URL: ${url}. Write it in full, for example http://127.0.0.1:8123/`); return 2; }
+  const wrong = addressError(url);
+  if (wrong) { console.error(wrong); return 2; }
+  if (values.out && (await stat(values.out).catch(() => null))?.isDirectory()) { console.error(`--out needs a file name, and ${values.out} is a folder.`); return 2; }
 
   const result = await auditPage(url, { reducedMotion: values['reduced-motion'], pictures: !!values.out });
   if (result.error) { console.error(result.error); return 2; }
+  // Only --json names the screenshots. Otherwise do not leave them behind.
+  if (!values.json) await rm(dirname(result.viewports[0].screenshot), { recursive: true, force: true });
   if (values.out) {
     const file = resolve(values.out);
     try {

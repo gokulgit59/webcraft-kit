@@ -7,7 +7,8 @@ import { checkKeyboard } from './checks/keyboard.mjs';
 import { textFit } from './checks/textfit.mjs';
 import { watchNetwork, brokenImages, layoutShift, stillMoving } from './checks/loading.mjs';
 import { checkActivation } from './checks/activate.mjs';
-import { mkdtemp, readFile } from 'node:fs/promises';
+import { addressError, loadError, browserError } from './errors.mjs';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -201,12 +202,12 @@ export async function auditPage(url, opts = {}) {
   let chromium;
   try { ({ chromium } = await import('playwright')); }
   catch { return { error: 'Playwright is not installed. Run: npm i playwright && npx playwright install chromium' }; }
-  const u = new URL(url);
-  if (!['http:', 'https:'].includes(u.protocol)) return { error: 'Only http and https URLs are allowed.' };
+  const wrong = addressError(url);
+  if (wrong) return { error: wrong };
   const dir = await mkdtemp(join(tmpdir(), 'webcraft-'));
   let browser;
   try { browser = await chromium.launch({ ...(process.env.WEBCRAFT_CHROMIUM ? { executablePath: process.env.WEBCRAFT_CHROMIUM } : {}), ...opts.launch }); }
-  catch (e) { return { error: 'Could not start Chromium. Run: npx playwright install chromium. ' + String(e.message).split('\n')[0] }; }
+  catch (e) { await rm(dir, { recursive: true, force: true }); return { error: browserError(e) }; }
   const widths = opts.widths || WIDTHS;
   const widest = Math.max(...widths), narrowest = Math.min(...widths);
   const results = [];
@@ -215,7 +216,11 @@ export async function auditPage(url, opts = {}) {
     const lab = await (await browser.newContext()).newPage(); // blank page for reading pixels
     for (const w of widths) results.push(await auditWidth(browser, lab, url, w, { dir, opts, deep: w === widest, contrast: w === widest || w === narrowest }));
     motion = await auditMotion(browser, url, widest, opts);
-  } catch (e) { if (process.env.WEBCRAFT_DEBUG) console.error(e.stack || e); return { error: 'Audit failed: ' + String(e.message).split('\n')[0] }; }
+  } catch (e) {
+    if (process.env.WEBCRAFT_DEBUG) console.error(e.stack || e);
+    await rm(dir, { recursive: true, force: true });
+    return { error: loadError(e, url) };
+  }
   finally { await browser.close(); }
   const { issues, couldNotTell, weight } = collect(results, motion);
   const k = results.find(r => r.keyboard)?.keyboard;
