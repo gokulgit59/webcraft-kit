@@ -32,10 +32,13 @@ export const PAGES = {
   'textfit-bad': page(`<div style="width:220px;height:24px;overflow:hidden">This sentence is much too long for one line in a box that has a fixed height.</div>
 <div style="width:200px;overflow:hidden;white-space:nowrap">A line that runs straight out of its box on the right</div>
 <div style="line-height:1.5;height:4px;margin-top:24px">The first line of text here</div><div>The second line printed over it</div>`),
-  'textfit-good': page(`<div style="width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Shortened on purpose with an ellipsis at the end</div>
+  'textfit-good': page(`<div style="width:260px;overflow:hidden"><p style="margin-right:-120px">A picture of an app that is meant to run off the edge of its frame</p></div>
+<div style="width:220px;height:40px;overflow:hidden"><p style="margin:-12px 0 0">A scrolled code box</p></div>
+<div style="width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Shortened on purpose with an ellipsis at the end</div>
 <div style="width:220px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">Clamped to two lines on purpose, however long the writer makes this paragraph of words go on.</div>
 <div style="width:220px;height:48px;overflow:auto">A box that scrolls, so every word can be reached by the reader who wants it, line after line.</div>
 <div class="row" style="width:260px;overflow:hidden;white-space:nowrap"><span>First card in a row </span><span style="display:inline-block">Second card waits outside</span><span style="display:inline-block">Third card waits too</span></div>
+<p><!-- a comment beside a link --><a href="#x" style="min-height:0">ok</a></p>
 <h2 style="line-height:0.9;font-size:40px">A tight headline over two lines</h2>
 <div style="position:relative;height:40px"><p style="position:absolute;margin:0">Hidden under the menu</p><p style="position:absolute;margin:0;background:#fff;width:100%">A solid layer on top</p></div>`),
   'images-bad': page(`<img src="/missing.png" alt="A chart" width="100" height="60"><link rel="stylesheet" href="/missing.css">`),
@@ -57,7 +60,10 @@ b.addEventListener('click', () => {}); b.addEventListener('keydown', e => { if (
 d.addEventListener('click', () => {});
 e.addEventListener('click', () => { help.hidden = false; });
 </script>`),
-  'enter-good': page(`<div role="button" tabindex="0" id="a">Save draft</div>
+  'enter-good': page(`<a href="#v" style="display:inline-block;width:32px;height:32px"><span title="upvote" style="display:block;width:24px;height:24px"></span></a>
+<button id="f" aria-haspopup="dialog">Open slow dialog</button><div role="dialog" id="slow" hidden><p>Slow to close</p></div>
+<script>f.addEventListener('click', () => { slow.hidden = false; }); addEventListener('keydown', ev => { if (ev.key === 'Escape') setTimeout(() => { slow.hidden = true; }, 700); });</script>
+<div role="button" tabindex="0" id="a">Save draft</div>
 <button id="b">A real button</button>
 <a href="#x"><span id="c" style="cursor:pointer">Span inside a link</span></a>
 <div id="list"><p>A list whose clicks are handled by its parent</p></div>

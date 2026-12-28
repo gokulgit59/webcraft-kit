@@ -56,13 +56,17 @@ export function textFit() {
       const below = hidesY && h <= 0 && w > 0 && line.top >= bottom - 1 && lines.some(o => o.el === el && Math.min(o.bottom, bottom) - Math.max(o.top, top) > 0);
       if (!below && (w <= 0 || h <= 0)) break;
       const lostX = hidesX && !below ? (line.right - line.left) - w : 0;
-      const lostY = hidesY ? (line.bottom - line.top) - Math.max(0, h) : 0;
+      // Only a cut at the bottom counts. A line cut at the top is nearly always a box scrolled or shifted on purpose.
+      const lostY = hidesY ? Math.max(0, line.bottom - Math.max(bottom, line.top)) : 0;
       if (lostX <= Math.max(4, size * 0.4) && lostY <= size * 0.25) continue;
       // Rows of cards that scroll by script, and "read more" boxes, are meant to hide part of their text.
       const children = [...box.children].flatMap(c => [c, ...c.children]);
       const sideways = lostX > 0 && children.filter(c => c.getBoundingClientRect().left >= r.right - 1).length > 0;
+      // Content pulled past the edge with a large negative margin is meant to run off it.
+      let bleeds = false;
+      for (let n = el; n && n !== box; n = n.parentElement) { const m = getComputedStyle(n); if (parseFloat(m.marginRight) < -24 || parseFloat(m.marginLeft) < -24) bleeds = true; }
       const more = lostY > 0 && [...(box.parentElement || box).querySelectorAll('button,[role=button],a,summary,label')].some(b => /\b(more|expand|show|read|continue)\b/i.test(b.textContent));
-      if (sideways || more) break;
+      if (sideways || more || (bleeds && lostX > 0)) break;
       cutSeen.add(el);
       cut.push(wc.mark(el, lostX > lostY ? `${Math.round(lostX)}px of a line is cut off at the side` : 'the bottom or top of a line is cut off'));
       break;

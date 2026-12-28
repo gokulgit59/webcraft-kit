@@ -28,7 +28,7 @@ export function pageChecks() {
 
   found('imagesWithoutAlt', [...document.images].filter(i => !i.hasAttribute('alt') && shown(i) && !i.closest('[aria-hidden="true"]') && !/^(presentation|none)$/.test(i.getAttribute('role')) && !(i.width <= 2 && i.height <= 2)));
 
-  const named = el => !!(el.getAttribute('aria-label') || el.getAttribute('aria-labelledby') || el.textContent.trim() || el.getAttribute('title') || el.querySelector('img[alt]:not([alt=""]),[aria-label],[aria-labelledby],svg title'));
+  const named = el => !!(el.getAttribute('aria-label') || el.getAttribute('aria-labelledby') || el.textContent.trim() || el.getAttribute('title') || el.querySelector('img[alt]:not([alt=""]),[title]:not([title=""]),[aria-label],[aria-labelledby],svg title'));
   found('buttonsWithoutName', [...document.querySelectorAll('button,[role=button],a[href]')].filter(e => shown(e) && !e.closest('[aria-hidden="true"],[inert]') && !named(e)));
   found('inputsWithoutLabel', [...document.querySelectorAll('input:not([type=hidden]):not([type=submit]):not([type=button]):not([type=reset]):not([type=image]),select,textarea')]
     .filter(i => shown(i) && !i.closest('[aria-hidden="true"],[inert]') && !i.labels?.length && !i.getAttribute('aria-label') && !i.getAttribute('aria-labelledby') && !i.getAttribute('title')));
@@ -39,7 +39,7 @@ export function pageChecks() {
     .filter(el => wc.visible(el) && wc.opacityOf(el) > 0.1)
     .map(el => ({ el, r: el.getBoundingClientRect() }));
   const small = t => t.r.width < 24 || t.r.height < 24;
-  const inText = el => getComputedStyle(el).display === 'inline' && el.matches('a') && [...el.parentElement.childNodes].some(n => n !== el && n.textContent.trim().length > 1 && (n.nodeType === 3 || getComputedStyle(n).display === 'inline'));
+  const inText = el => getComputedStyle(el).display === 'inline' && el.matches('a') && [...el.parentElement.childNodes].some(n => n !== el && n.textContent.trim().length > 1 && (n.nodeType === 3 || (n.nodeType === 1 && getComputedStyle(n).display === 'inline')));
   const centre = r => [r.left + r.width / 2, r.top + r.height / 2];
   const crowded = t => {
     const [x, y] = centre(t.r);

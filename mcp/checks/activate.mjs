@@ -1,6 +1,7 @@
 // Controls that a mouse can use and the Enter key cannot, and dialog buttons.
-// Nothing is sent while Enter is pressed: every request is blocked, and on real
-// <button> elements the click is stopped before the page's own code sees it.
+// Nothing is sent while Enter is pressed: only code, styles, pictures and fonts may
+// load, every other request is blocked, and on real <button> elements the click is
+// stopped before the page's own code sees it.
 
 const MAX_PROBES = 15;
 
@@ -67,14 +68,19 @@ export async function checkActivation(page) {
   const out = { mouseOnly, noKeys, dialogs: [], probed: 0, notProbed: Math.max(0, probes.length - MAX_PROBES) };
   if (!probes.length) return out;
   let requests = 0;
-  const block = route => { requests++; return route.abort(); };
+  const block = route => {
+    requests++;
+    const r = route.request();
+    // A dialog may load its own code the first time it opens.
+    return r.method() === 'GET' && /script|stylesheet|image|font/.test(r.resourceType()) ? route.fallback() : route.abort();
+  };
   await page.route('**/*', block);
   try {
     for (const probe of probes.slice(0, MAX_PROBES)) {
       const url = page.url(), before = requests;
       if (!await page.evaluate(watch, probe.ref)) continue;
       await page.keyboard.press('Enter');
-      await page.waitForTimeout(300);
+      await page.waitForTimeout(500);
       out.probed++;
       if (page.url() !== url) break; // it navigated, which is a reaction, and the page is gone
       const r = await page.evaluate(outcome);
@@ -82,8 +88,8 @@ export async function checkActivation(page) {
       if (probe.kind !== 'dialog' || !r.opened) continue;
       const faults = r.modal && !r.focusInside ? ['leaves the focus behind it'] : [];
       await page.keyboard.press('Escape');
-      await page.waitForTimeout(300);
-      const open = await page.evaluate(() => window.__wc.visible(window.__wcProbe.opened));
+      // Closing is often animated, so give it time before saying that it stayed open.
+      const open = await page.waitForFunction(() => !window.__wc.visible(window.__wcProbe.opened), null, { timeout: 2000 }).then(() => false, () => true);
       if (open) faults.push('does not close on Escape');
       if (faults.length) out.dialogs.push({ ...probe, note: `opens a dialog that ${faults.join(' and ')}` });
       if (open) break; // it covers the rest of the page

@@ -209,7 +209,7 @@ export async function auditPage(url, opts = {}) {
     const lab = await (await browser.newContext()).newPage(); // blank page for reading pixels
     for (const w of widths) results.push(await auditWidth(browser, lab, url, w, { dir, opts, deep: w === widest, contrast: w === widest || w === narrowest }));
     motion = await auditMotion(browser, url, widest, opts);
-  } catch (e) { return { error: 'Audit failed: ' + String(e.message).split('\n')[0] }; }
+  } catch (e) { if (process.env.WEBCRAFT_DEBUG) console.error(e.stack || e); return { error: 'Audit failed: ' + String(e.message).split('\n')[0] }; }
   finally { await browser.close(); }
   const { issues, couldNotTell, weight } = collect(results, motion);
   const k = results.find(r => r.keyboard)?.keyboard;

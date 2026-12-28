@@ -116,7 +116,7 @@ test('enter: finds mouse-only controls, buttons deaf to Enter and a dialog Escap
 });
 
 test('enter: accepts working controls, and sends nothing while it tries them', async () => {
-  none(await audit('enter-good'), 'mouse-only', 'no-enter', 'dialog');
+  none(await audit('enter-good'), 'mouse-only', 'no-enter', 'dialog', 'control-name');
   assert.deepEqual(site.posts, []);
 });
 
