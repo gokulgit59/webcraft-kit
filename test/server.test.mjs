@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
+import { readFile } from 'node:fs/promises';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport, getDefaultEnvironment } from '@modelcontextprotocol/sdk/client/stdio.js';
 import { serveFixtures } from './serve.mjs';
@@ -50,4 +51,10 @@ test('get_guidelines returns every topic', async () => {
 test('rejects bad arguments', async () => {
   assert.ok((await call('audit_page', { url: 'not a url' })).isError);
   assert.ok((await call('get_guidelines', { topic: 'nope' })).isError);
+});
+
+test('audit_page can write the report', async () => {
+  const r = JSON.parse((await call('audit_page', { url: `${site.base}/good.html`, report: true })).text);
+  assert.match(await readFile(r.report, 'utf8'), /No issues found/);
+  assert.equal(r.pictures, undefined);
 });
