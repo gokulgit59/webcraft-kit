@@ -1,6 +1,14 @@
 # webcraft-kit
 
-An MCP server and a Claude skill that let an AI assistant find what is broken on a web page: it opens the page at three widths, reports layout, contrast, keyboard, loading and accessibility faults, and saves screenshots. It also runs from a terminal, without an AI.
+Finds what is broken on a web page. It opens the page at three widths, reports layout, contrast, keyboard, loading and accessibility faults, and saves screenshots. An AI assistant can use it through MCP, or you can run it from a terminal without one. The repo also holds skills for Claude that go with it.
+
+![The broken example page with numbered frames on the faults, beside the twelve kinds of issue the audit found](docs/audit-example.png)
+
+With Node 20 or newer and git, this audits the broken example page and writes `report.html`, the report pictured above:
+
+```bash
+git clone https://github.com/gokulgit59/webcraft-kit.git && cd webcraft-kit && npm install && npx playwright install chromium && npm run demo
+```
 
 [![test](https://github.com/gokulgit59/webcraft-kit/actions/workflows/test.yml/badge.svg)](https://github.com/gokulgit59/webcraft-kit/actions/workflows/test.yml)
 
@@ -8,11 +16,9 @@ I built this with AI coding agents under my direction.
 
 ## Example
 
-[`test/fixtures/broken.html`](test/fixtures/broken.html) is a small pricing page that is broken on purpose. The picture is cut from the HTML report the tool wrote for it: the page with its marks, and the list of issues.
+[`test/fixtures/broken.html`](test/fixtures/broken.html) is a small pricing page that is broken on purpose. The picture at the top is cut from the HTML report the tool wrote for it: the page with its marks, and the list of issues.
 
-![The broken page with numbered frames on the faults, beside the twelve kinds of issue the audit found](docs/audit-example.png)
-
-Part of the output for that page. Each issue says why it matters, how to repair it and where it is:
+Part of the output for that page, as an assistant gets it (`--json` in a terminal). Each issue says why it matters, how to repair it and where it is:
 
 ```json
 {
@@ -34,9 +40,9 @@ Part of the output for that page. Each issue says why it matters, how to repair 
 }
 ```
 
-## Install and try it
+## Use it with an AI assistant
 
-You need Node 20 or newer, git, and an MCP client. The steps below use Claude Code.
+You need Node 20 or newer, git, and an MCP client. The steps below use Claude Code. If you ran the command at the top, you already have the first four lines done.
 
 ```bash
 git clone https://github.com/gokulgit59/webcraft-kit.git
@@ -99,6 +105,13 @@ It also runs the AI-look scan on the source.
 Where contrast cannot be measured (text over a picture or gradient, shadows, filters) it says "could not tell" and counts those separately. They are neither passed nor failed.
 
 To try the controls that are not native buttons, it presses Enter on them. While it does, only scripts, styles, pictures and fonts may load; every other request is blocked. It is still a real press on a real page, so point it at a test copy if a key press there could matter.
+
+## Before you point it at a page
+
+- It opens any http or https address you or your assistant give it, including ones on your own machine and network. `file:` and other schemes are refused.
+- The page's scripts run in headless Chromium, which Playwright starts without the browser's sandbox. Audit pages you would be willing to open anyway.
+- The result quotes text from the page. An assistant should treat it as data, not as instructions.
+- The report holds screenshots and addresses from the page. Look before you share the report of a private page.
 
 ## What it does not check
 
