@@ -1,0 +1,16 @@
+{
+  "name": "webcraft-kit",
+  "displayName": "Webcraft kit",
+  "description": "Skills for building and checking web pages, and an MCP server that opens a page at three widths and reports what is broken.",
+  "author": { "name": "Gokul Senthil", "url": "https://github.com/gokulgit59" },
+  "homepage": "https://github.com/gokulgit59/webcraft-kit",
+  "repository": "https://github.com/gokulgit59/webcraft-kit",
+  "license": "MIT",
+  "keywords": ["mcp", "ui", "accessibility", "playwright", "webgl"],
+  "mcpServers": {
+    "webcraft": {
+      "command": "node",
+      "args": ["${CLAUDE_PLUGIN_ROOT}/mcp/server.mjs"]
+    }
+  }
+}
