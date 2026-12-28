@@ -225,7 +225,7 @@ Set `WEBCRAFT_CHROMIUM=/path/to/chrome` in the server's environment.
 npm test
 ```
 
-The tests run each check against a small page with the fault and one without it (`test/pages.mjs`), and the whole audit against the clean and broken pages in `test/fixtures`. They call the server over stdio, run the command, and audit the report with the tool itself. They need the Chromium from the install step and take about three and a half minutes on a 2-core machine.
+The tests run each check against a small page with the fault and one without it (`test/pages.mjs`), and the whole audit against the clean and broken pages in `test/fixtures`. They call the server over stdio, run the command, and audit the report with the tool itself. They need the Chromium from the install step and took three and a half to four and a half minutes on a shared 2-core machine.
 
 ## Also in this repo
 
