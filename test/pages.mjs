@@ -63,6 +63,8 @@ d.addEventListener('click', () => {});
 e.addEventListener('click', () => { help.hidden = false; });
 </script>`),
   'enter-good': page(`<h2 role="button">A heading that folds only on phones</h2>
+<h4 role="button" id="h4" style="cursor:text">A footer heading that folds only on phones</h4>
+<script>h4.addEventListener('click', () => h4.classList.toggle('expanded'));</script>
 <a href="#h" style="visibility:hidden"></a><input style="visibility:hidden">
 <a href="#v" style="display:inline-block;width:32px;height:32px"><span title="upvote" style="display:block;width:24px;height:24px"></span></a>
 <button id="f" aria-haspopup="dialog">Open slow dialog</button><div role="dialog" id="slow" hidden><p>Slow to close</p></div>

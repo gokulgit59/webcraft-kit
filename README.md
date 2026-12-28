@@ -120,7 +120,7 @@ I ran it on 28 public pages (documentation, news, a shop demo, project home page
 | 5 pages not seen before | 23 | 4 (17%) |
 | 6 more pages not seen before, after fixing those | 38 | 5 (13%) |
 
-The causes found were then fixed, except one (a footer heading marked as a button that does nothing on desktop, 3 of the last 5). The rate on new pages after the last fixes has not been measured; expect about one finding in ten to need your judgement. How many faults it misses was not measured, and it does miss some.
+The causes found were then fixed, the last being footer headings marked as buttons that do nothing on desktop (3 of the last 5). The rate on new pages after the last fixes has not been measured; expect about one finding in ten to need your judgement. How many faults it misses was not measured, and it does miss some.
 
 Limits of the checks:
 
