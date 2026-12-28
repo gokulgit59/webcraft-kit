@@ -61,18 +61,24 @@ async function auditWidth(browser, lab, url, w, { dir, opts, deep, contrast }) {
   const shift = await page.evaluate(layoutShift);
   await page.evaluate(scrollThrough);
   await page.waitForTimeout(500);
+  // The page's own errors, taken before the checks touch it: the keyboard and Enter
+  // tests block requests and so cause errors of their own.
+  const errors = [...consoleErrors];
   const screenshot = join(dir, `page-${w}.png`);
-  await page.screenshot({ path: screenshot, fullPage: true });
+  // caret: 'initial' stops Playwright adding a style tag, which a content security policy reports as an error.
+  await page.screenshot({ path: screenshot, fullPage: true, caret: 'initial' });
+  await page.evaluate(() => window.__wc.saveScroll());
   const html = await page.content();
+  // Many sites draw their focus ring only once a key has been used.
+  await page.keyboard.press('Shift');
   const { found, ...checks } = await page.evaluate(pageChecks);
   const images = await page.evaluate(brokenImages);
   const fit = w < 500 ? await page.evaluate(textFit) : null;
   const colours = contrast ? await checkContrast(page, lab) : null;
   const weight = await net.weight();
-  // Taken before the keyboard and Enter tests, which block requests and so cause errors of their own.
-  const failed = [...net.failed], errors = [...consoleErrors];
+  const failed = [...net.failed];
   const keyboard = deep ? await checkKeyboard(page) : null;
-  let boxes = await page.evaluate(() => window.__wc.boxes());
+  let boxes = await page.evaluate(() => { window.__wc.restoreScroll(); return window.__wc.boxes(); });
   let activation = null;
   if (deep) {
     activation = await checkActivation(page);

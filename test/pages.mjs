@@ -23,6 +23,7 @@ export const PAGES = {
   'keyboard-order-bad': page(`<div style="display:flex;flex-direction:row-reverse;gap:16px;justify-content:flex-end"><a href="#1">Written first</a><a href="#2">Written second</a></div>
 <a href="#3" style="position:absolute;left:-999px">Parked off the page</a> <button tabindex="3">Jumps the queue</button>`),
   'keyboard-good': page(`<a href="#main" style="position:absolute;top:-60px" onfocus="this.style.top='0'" onblur="this.style.top='-60px'">Skip to content</a>
+<div style="overflow:hidden;width:400px"><a href="#r" style="float:right">Floated right, written first</a><a href="#l" style="float:left">Floated left</a></div>
 <nav style="display:flex;gap:16px"><a href="#1">One</a><a href="#2">Two</a></nav>
 <div style="display:flex;gap:40px;margin-top:16px"><p><a href="#3">Left column, first</a><br><a href="#4">Left column, second</a></p><p><a href="#5">Right column</a></p></div>
 <label style="display:inline-flex;align-items:center;gap:8px;min-height:32px"><input type="checkbox" style="position:absolute;opacity:0">A checkbox drawn by its label</label>
@@ -76,6 +77,7 @@ b.addEventListener('click', () => { fetch('/sent', { method: 'POST' }); });
 c.addEventListener('click', () => {}); list.addEventListener('click', () => {});
 e.addEventListener('click', () => help.showModal());
 </script>`),
+  'focus-after-key': page(`<button id="k">Ringed once a key is used</button><script>addEventListener('keydown', () => { k.classList.add('keys'); document.head.insertAdjacentHTML('beforeend', '<style>#k{outline:none}#k.keys:focus{outline:2px solid red}</style>'); }, { once: true });</script>`, 'button:focus-visible{outline:none}'),
   'motion-bad': page(`<div class="slide">A banner that never stops</div>`, `.slide{width:300px;height:100px;background:#eee;animation:go 2s linear infinite alternate}@keyframes go{to{transform:translateX(40px)}}`),
   'motion-good': page(`<div class="slide">A banner that rests when asked</div><div class="fade">Fades only</div>`, `.slide,.fade{width:300px;height:100px;background:#eee}@media (prefers-reduced-motion:no-preference){.slide{animation:go 2s linear infinite alternate}}.fade{animation:f 2s infinite alternate}@keyframes go{to{transform:translateX(40px)}}@keyframes f{to{opacity:.8}}`),
 };

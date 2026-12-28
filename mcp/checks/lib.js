@@ -75,6 +75,17 @@ export function installHelpers() {
     return { ref: marked.length - 1, selector: selector(el), text, ...(note ? { note } : {}) };
   }
 
+  // The checks scroll boxes as they go. Remember where they were for the screenshot.
+  let scrolled = new Map();
+  const saveScroll = () => { scrolled = new Map(); for (const el of document.querySelectorAll('*')) if (el.scrollLeft || el.scrollTop) scrolled.set(el, [el.scrollLeft, el.scrollTop]); };
+  const restoreScroll = () => {
+    for (const el of document.querySelectorAll('*')) {
+      const [left, top] = scrolled.get(el) || [0, 0];
+      if (el.scrollLeft !== left || el.scrollTop !== top) el.scrollTo({ left, top, behavior: 'instant' });
+    }
+    scrollTo({ left: 0, top: 0, behavior: 'instant' });
+  };
+
   const boxes = () => marked.map(el => {
     if (!el.isConnected) return null;
     const r = el.getBoundingClientRect();
@@ -95,5 +106,5 @@ export function installHelpers() {
     return a;
   };
 
-  Object.defineProperty(window, '__wc', { value: { listeners, shifts, marked, selector, visible, opacityOf, ownText, mark, boxes, css, deepActive } });
+  Object.defineProperty(window, '__wc', { value: { listeners, shifts, marked, selector, visible, opacityOf, ownText, mark, boxes, css, deepActive, saveScroll, restoreScroll } });
 }

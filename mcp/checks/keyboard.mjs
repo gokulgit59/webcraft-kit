@@ -42,8 +42,9 @@ function current() {
   return out;
 }
 
-// Two tab stops in the same group that Tab visits right to left, or bottom to top,
-// although the code lists them the other way round (CSS order or a reversed flex box).
+// Two tab stops in the same group that Tab visits right to left, or bottom to top, because
+// CSS order or a reversed flex box draws them the other way round from the code. Floats and
+// positioned columns are left alone: they are too often fine.
 function backwards(pairs) {
   const wc = window.__wc;
   if (getComputedStyle(document.documentElement).direction === 'rtl') return [];
@@ -54,8 +55,15 @@ function backwards(pairs) {
     let common = a.parentElement, steps = 0;
     while (common && !common.contains(b) && steps < 2) { common = common.parentElement; steps++; }
     if (!common?.contains(b)) continue;
+    let reordered = false;
+    for (const el of [a, b]) {
+      for (let n = el; n && n !== common; n = n.parentElement) {
+        if (getComputedStyle(n).order !== '0' || /reverse/.test(getComputedStyle(n.parentElement).flexDirection)) reordered = true;
+      }
+    }
+    if (!reordered) continue;
     const p = a.getBoundingClientRect(), q = b.getBoundingClientRect();
-    if (!p.width || !q.width) continue;
+    if (p.width <= 2 || q.width <= 2) continue;
     const row = Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top) > 0.5 * Math.min(p.height, q.height);
     const column = Math.min(p.right, q.right) - Math.max(p.left, q.left) > 0.5 * Math.min(p.width, q.width);
     if (done.has(b) || !((row && q.right <= p.left + 1) || (column && q.bottom <= p.top + 1))) continue;

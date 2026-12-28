@@ -148,7 +148,7 @@ export async function checkContrast(page, lab) {
       return { x, y, width: Math.max(1, Math.min(r.right, innerWidth) - x), height: Math.max(1, Math.min(r.bottom, innerHeight) - y) };
     }, f.ref);
     let pixels;
-    try { pixels = await lab.evaluate(readPixels, (await page.screenshot({ clip, animations: 'disabled' })).toString('base64')); }
+    try { pixels = await lab.evaluate(readPixels, (await page.screenshot({ clip, caret: 'initial' })).toString('base64')); }
     finally {
       await page.evaluate(ref => { window.__wc.marked[ref].removeAttribute('data-wc-hide'); window.__wcRestore(); }, f.ref);
     }

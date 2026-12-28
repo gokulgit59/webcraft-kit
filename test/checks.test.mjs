@@ -92,6 +92,10 @@ test('one entry for each kind of issue, with the widths it was seen at', async (
   assert.deepEqual(r.issues.find(i => i.id === 'failed-requests').elements.length > 0, true);
 });
 
+test('focus style: a ring that appears only for keyboard users counts', async () => {
+  none(await audit('focus-after-key'), 'focus-style');
+});
+
 test('layout shift: found when content is pushed down, not when space was kept', async () => {
   const bad = await audit('shift-bad');
   assert.ok(issue(bad, 'layout-shift'));
