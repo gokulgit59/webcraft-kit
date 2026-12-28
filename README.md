@@ -1,6 +1,6 @@
 # webcraft-kit
 
-An MCP server and a Claude skill that let an AI assistant find what is broken on a web page: it opens the page at three widths, reports layout, console and accessibility faults, and saves screenshots.
+An MCP server and a Claude skill that let an AI assistant find what is broken on a web page: it opens the page at three widths, reports layout, contrast, keyboard, loading and accessibility faults, and saves screenshots. It also runs from a terminal, without an AI.
 
 [![test](https://github.com/gokulgit59/webcraft-kit/actions/workflows/test.yml/badge.svg)](https://github.com/gokulgit59/webcraft-kit/actions/workflows/test.yml)
 
@@ -8,21 +8,28 @@ I built this with AI coding agents under my direction.
 
 ## Example
 
-[`test/fixtures/broken.html`](test/fixtures/broken.html) is a small pricing page that is broken on purpose. This is what `audit_page` returned for it. The picture puts the screenshot the tool saved next to its issue list, with repeated issues grouped by width. The dashed line and the captions were added for this picture.
+[`test/fixtures/broken.html`](test/fixtures/broken.html) is a small pricing page that is broken on purpose. The picture is cut from the HTML report the tool wrote for it: the page with its marks, and the list of issues.
 
-![The broken page at 375px, cut off on the right, beside the twelve kinds of issue the audit found](docs/audit-example.png)
+![The broken page with numbered frames on the faults, beside the twelve kinds of issue the audit found](docs/audit-example.png)
 
-Part of the raw output (the full result also has the AI-look findings and the numbers for each width):
+Part of the output for that page. Each issue says why it matters, how to repair it and where it is:
 
 ```json
 {
-  "url": "http://127.0.0.1:8123/broken.html",
-  "issues": [
-    { "severity": "high", "width": 375, "issue": "Horizontal scroll" },
-    { "severity": "high", "width": 375, "issue": "1 console error(s)", "sample": "pricing: could not load plans" },
-    { "severity": "medium", "width": 375, "issue": "5 tap target(s) under 24px" },
-    { "severity": "high", "issue": "4 control(s) with no visible change on focus" },
-    { "severity": "high", "issue": "1 input(s) without a label" }
+  "id": "horizontal-scroll",
+  "group": "Layout",
+  "severity": "high",
+  "issue": "Horizontal scroll",
+  "why": "People have to drag sideways to read, and on a phone parts of the page sit out of sight.",
+  "fix": "Find the element that is too wide (marked) and give it max-width: 100%, let flex rows wrap, or let a table scroll inside its own box.",
+  "widths": [375, 768],
+  "count": 1,
+  "elements": [
+    {
+      "selector": "body > div.plans",
+      "text": "Starter5 invoices a monthChoose Starter Team50 invoices a mo",
+      "note": "reaches 549px past the right edge"
+    }
   ]
 }
 ```
@@ -48,29 +55,86 @@ Then point it at your own page, for example a local dev server.
 
 On Linux, if Chromium does not start, run `npx playwright install --with-deps chromium`.
 
+## From a terminal or CI, without an AI
+
+In the cloned folder, after `npm install` and `npx playwright install chromium`:
+
+```bash
+node mcp/cli.mjs http://localhost:3000 --out report.html
+```
+
+That prints a summary and writes `report.html`: one file that works offline, with screenshots, numbered marks, the issues in order of importance, and for each why it matters and how to repair it.
+
+| Option | What it does |
+|---|---|
+| `--out <file.html>` | Write the report. |
+| `--json` | Print the result as JSON instead of the summary. |
+| `--fail-on high` (or `medium`, `low`) | Exit with code 1 if there is an issue of that level or worse. |
+| `--reduced-motion` | Load the page asking for less motion at all three widths. |
+
+Exit codes: 0 done, 1 `--fail-on` matched, 2 the audit could not run.
+
+The package is not on npm. Use it from a clone. `npm link` in the cloned folder gives you the command name `webcraft`.
+
 ## Tools
 
 | Tool | What it does |
 |---|---|
-| `audit_page({ url, reducedMotion? })` | Opens an http or https page in headless Chromium at 375, 768 and 1440px. Reports horizontal scroll, console errors, missing alt text, labels and names, controls with no visible focus state, small tap targets, tiny text, heading problems, missing viewport meta and lang, and an AI-look scan. Saves a screenshot at each width. |
+| `audit_page({ url, reducedMotion?, report? })` | Opens an http or https page in headless Chromium at 375, 768 and 1440px and runs the checks below. Saves a screenshot at each width. With `report: true` it also writes the HTML report and returns its path. |
 | `slop_scan({ source })` | Reads HTML, CSS or JSX text and flags signs of generated-looking UI: hue gradients, gradient text, glows, emoji, hype copy, `transition: all`, looping motion, off-grid spacing, placeholder text. Returns a score and the findings. |
 | `get_guidelines({ topic })` | Returns one reference: `slop-audit`, `ui-ux`, `web-interface`, `apple-hig`, `clone` or `playwright`. |
 
+## What audit_page checks
+
+| Area | Faults it reports |
+|---|---|
+| Reading | Text contrast below WCAG AA (with see-through colours and the real background), text cut off or printed over other text at 375px, text under 12px |
+| Keyboard | Tab traps, tab stops that cannot be seen, order reversed by CSS, positive `tabindex`, no visible focus state, clickable elements Tab cannot reach, controls and dialog buttons that do not react to Enter, dialogs Escape does not close |
+| Loading | Broken images, failed requests, an error status for the page itself, console errors, layout shift above 0.1, page weight above 3 MB |
+| Motion | Movement that goes on when reduced motion is asked for |
+| Structure, names, touch | Horizontal scroll, viewport meta, `lang`, headings, alt text, control and input names, small tap targets (WCAG 2.5.8, with its exceptions for links in text and spacing) |
+
+It also runs the AI-look scan on the source.
+
+Where contrast cannot be measured (text over a picture or gradient, shadows, filters) it says "could not tell" and counts those separately. They are neither passed nor failed.
+
+To try the controls that are not native buttons, it presses Enter on them. While it does, only scripts, styles, pictures and fonts may load; every other request is blocked. It is still a real press on a real page, so point it at a test copy if a key press there could matter.
+
 ## What it does not check
 
-- Colour contrast.
-- Keyboard focus order, keyboard traps, or screen reader behaviour.
+- Screen reader behaviour.
 - Touch behaviour on a real device. The widths are desktop Chromium windows.
-- Anything behind a click, a form or a login. It loads one URL and reads what is there.
+- Anything behind a click, a form or a login, apart from the dialog buttons above.
+- Contrast of text in images, form fields, placeholders, SVG, or on hover and focus.
+- Movement drawn by scripts on a canvas or by changing styles.
 - Firefox or Safari.
 - WCAG conformance. A page with no issues here can still be inaccessible.
 
-Limits of the checks it does run:
+## How often it is wrong
 
-- The focus check tries the first 50 controls and compares computed styles on each control and the elements right next to it. A focus indicator drawn somewhere else on the page is reported as missing.
-- Small tap targets are reported for 375px only.
-- Page-level problems (headings, alt text, labels, focus) are reported from the first width.
+I ran it on 28 public pages (documentation, news, a shop demo, project home pages, W3C's before and after demo) and looked by eye at samples of the findings, cut out of the screenshots. A false alarm here means the thing reported was not a fault.
+
+| Pages | Findings looked at | False alarms |
+|---|---|---|
+| The first 17, used to tune the checks | 94 | 4 (4%), and 2 more that were real but meant by the designer |
+| 5 pages not seen before | 23 | 4 (17%) |
+| 6 more pages not seen before, after fixing those | 38 | 5 (13%) |
+
+The causes found were then fixed, except one (a footer heading marked as a button that does nothing on desktop, 3 of the last 5). The rate on new pages after the last fixes has not been measured; expect about one finding in ten to need your judgement. How many faults it misses was not measured, and it does miss some.
+
+Limits of the checks:
+
+- Small tap targets follow the letter of WCAG: links stacked 23px apart are reported although they are only 1px short.
+- Layout shift and page weight come from one load on your connection and can differ on the next.
+- Failed requests include third parties that refuse automated browsers or that your network blocks.
+- The focus check tries the first 50 controls and compares computed styles on each control and the elements around it. A focus indicator drawn somewhere else is reported as missing.
+- Keyboard traps and order are tried at 1440px, with at most 200 presses. Enter is tried on at most 15 controls.
+- Focus order is judged only where CSS `order` or a reversed flex box turns it round.
+- Cut text at the top or side of a box that is meant to run off it is left alone, so some real cuts are missed.
+- Page-level checks (headings, alt text, labels, focus style) are read at 375px. Small tap targets are reported for 375px only.
 - The AI-look scan is pattern matching on the source. It is a hint, not a verdict.
+
+A page takes about 10 to 50 seconds on a 2-core machine.
 
 ## Other ways to use it
 
@@ -114,7 +178,7 @@ Set `WEBCRAFT_CHROMIUM=/path/to/chrome` in the server's environment.
 npm test
 ```
 
-The tests run the audit against one clean and one broken page in `test/fixtures`, and call the server over stdio. They need the Chromium from the install step.
+The tests run each check against a small page with the fault and one without it (`test/pages.mjs`), and the whole audit against the clean and broken pages in `test/fixtures`. They call the server over stdio, run the command, and audit the report with the tool itself. They need the Chromium from the install step and take about three and a half minutes on a 2-core machine.
 
 ## Also in this repo
 
