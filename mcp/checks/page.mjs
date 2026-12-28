@@ -86,6 +86,8 @@ export function pageChecks() {
     const none = [];
     for (const el of [...document.querySelectorAll('a[href],button,input,select,textarea,[role=button],[tabindex="0"]')].slice(0, 50)) {
       const near = [el, el.parentElement, el.parentElement?.parentElement, el.previousElementSibling, el.nextElementSibling, ...(el.labels || []), ...[...el.querySelectorAll('*')].slice(0, 8)].filter(Boolean);
+      // Focusing a tab list hands the focus on to one of its tabs, so start from nothing focused.
+      wc.deepActive()?.blur();
       const before = near.map(styleOf);
       el.focus({ preventScroll: true, focusVisible: true });
       if (document.activeElement !== el) continue; // hidden or disabled

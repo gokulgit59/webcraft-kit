@@ -94,6 +94,7 @@ test('one entry for each kind of issue, with the widths it was seen at', async (
 
 test('focus style: a ring that appears only for keyboard users counts', async () => {
   none(await audit('focus-after-key'), 'focus-style');
+  none(await audit('focus-handed-on'), 'focus-style');
 });
 
 test('layout shift: found when content is pushed down, not when space was kept', async () => {

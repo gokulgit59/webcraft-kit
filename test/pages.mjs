@@ -78,6 +78,7 @@ c.addEventListener('click', () => {}); list.addEventListener('click', () => {});
 e.addEventListener('click', () => help.showModal());
 </script>`),
   'focus-after-key': page(`<button id="k">Ringed once a key is used</button><script>addEventListener('keydown', () => { k.classList.add('keys'); document.head.insertAdjacentHTML('beforeend', '<style>#k{outline:none}#k.keys:focus{outline:2px solid red}</style>'); }, { once: true });</script>`, 'button:focus-visible{outline:none}'),
+  'focus-handed-on': page(`<div tabindex="0" id="list"><button id="tab">A tab</button></div><script>list.addEventListener('focus', () => tab.focus());</script>`),
   'motion-bad': page(`<div class="slide">A banner that never stops</div>`, `.slide{width:300px;height:100px;background:#eee;animation:go 2s linear infinite alternate}@keyframes go{to{transform:translateX(40px)}}`),
   'motion-good': page(`<div class="slide">A banner that rests when asked</div><div class="fade">Fades only</div>`, `.slide,.fade{width:300px;height:100px;background:#eee}@media (prefers-reduced-motion:no-preference){.slide{animation:go 2s linear infinite alternate}}.fade{animation:f 2s infinite alternate}@keyframes go{to{transform:translateX(40px)}}@keyframes f{to{opacity:.8}}`),
 };
