@@ -1,0 +1,12 @@
+{
+  "name": "webcraft-kit",
+  "description": "The webcraft-kit plugin: skills and an MCP server for web pages.",
+  "owner": { "name": "Gokul Senthil", "url": "https://github.com/gokulgit59" },
+  "plugins": [
+    {
+      "name": "webcraft-kit",
+      "source": "./",
+      "description": "Skills for building and checking web pages, and an MCP server that reports what is broken on one."
+    }
+  ]
+}

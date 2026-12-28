@@ -138,13 +138,47 @@ A page takes about 10 to 50 seconds on a 2-core machine.
 
 ## Other ways to use it
 
-### The skill
+### As a Claude Code plugin
 
-`skills/webcraft` is one skill that covers fixing generated-looking UI, rebuilding a page as code, UI and web-interface rules, Apple platform pointers and Playwright audits. For Claude Code:
+One install brings the MCP server and all the skills. Tested with Claude Code 2.1.358; `npm` must be on your PATH.
+
+```bash
+claude plugin marketplace add gokulgit59/webcraft-kit
+claude plugin install webcraft-kit@webcraft-kit
+npx playwright@1.65.2 install chromium
+```
+
+Claude Code installs the server's Node packages from the lock file by itself. It does not download a browser, which is what the third line is for (on Linux, add `--with-deps` if Chromium does not start). `slop_scan` and `get_guidelines` work without it.
+
+Start `claude` and ask it to use webcraft on a page. The skills are also commands, for example `/webcraft-kit:readme-doctor`. If you added the server by hand with the steps above, remove it first (`claude mcp remove --scope user webcraft`) so you do not have it twice.
+
+To install from a clone instead, run `npm ci` in it first: a plugin added from a local folder is read where it is, and Claude Code does not install packages into it.
+
+```bash
+npm ci
+claude plugin marketplace add "$PWD"
+claude plugin install webcraft-kit@webcraft-kit
+```
+
+To remove it: `claude plugin uninstall webcraft-kit@webcraft-kit`.
+
+### The skills
+
+| Skill | Use it to |
+|---|---|
+| [`webcraft`](skills/webcraft/SKILL.md) | fix generated-looking UI, rebuild a page as code, check UI and web-interface rules, audit with Playwright |
+| [`web-3d`](skills/web-3d/SKILL.md) | put a three.js scene in a page: budget, late loading, disposal, reduced motion, phones, frame time |
+| [`shader-port`](skills/shader-port/SKILL.md) | move a Unity HLSL or Cg shader to GLSL and check the colours with numbers |
+| [`case-study`](skills/case-study/SKILL.md) | write a project page from true facts only |
+| [`readme-doctor`](skills/readme-doctor/SKILL.md) | fix a README and run every command in it |
+
+The plugin also includes `job-hunt-india`, described below.
+
+To copy a single skill without the plugin:
 
 ```bash
 mkdir -p ~/.claude/skills
-cp -r skills/webcraft ~/.claude/skills/
+cp -r skills/web-3d ~/.claude/skills/
 ```
 
 ### Claude Desktop
@@ -162,7 +196,7 @@ Add this to `claude_desktop_config.json` (Settings, Developer, Edit Config), the
 }
 ```
 
-To use the skill there, zip `skills/webcraft` and upload it in Settings, if your plan allows it.
+To use a skill there, zip its folder in `skills/` and upload it in Settings, if your plan allows it.
 
 ### Any other MCP client
 
@@ -182,7 +216,7 @@ The tests run each check against a small page with the fault and one without it 
 
 ## Also in this repo
 
-- `skills/job-hunt-india`: a separate chat-only job-hunt skill for roles in India. It does not use the MCP server. To install it, copy the folder into `~/.claude/skills/` like the skill above.
+- `skills/job-hunt-india`: a separate chat-only job-hunt skill for roles in India. It does not use the MCP server. To install it, copy the folder into `~/.claude/skills/` like the skills above; the plugin already includes it.
 - [`demos/terrain`](demos/terrain): a CDLOD terrain renderer in one HTML file.
 
 ## Licences

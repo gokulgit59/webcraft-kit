@@ -9,6 +9,9 @@ https://github.com/nextlevelbuilder/ui-ux-pro-max-skill
 MIT License. Copyright (c) 2024 Next Level Builder.
 Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions: The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.
 
+## Skills web-3d, shader-port, case-study, readme-doctor
+Written for this repository (MIT). The blend formulas in `skills/shader-port` are the separable blend modes defined in the W3C Compositing and Blending specification (https://www.w3.org/TR/compositing-1/), written here as GLSL. The terrain method described in `skills/web-3d` is CDLOD by Filip Strugar; no code or text of his is included.
+
 ## Playwright
 Apache-2.0, https://github.com/microsoft/playwright. Used as a dependency, not copied.
 
