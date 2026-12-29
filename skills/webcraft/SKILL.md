@@ -1,11 +1,11 @@
 ---
 name: webcraft
-description: Build, clone, review and fix web and app UI in one workflow. Use when a page looks AI-generated, when rebuilding an existing page as code, when auditing a UI for accessibility, responsiveness and polish, or when designing for Apple platforms or the web.
+description: Build, clone, review and fix web and app UI in one workflow. Use when a page looks AI-generated, when rebuilding an existing page as code, when auditing a UI for accessibility, responsiveness and polish, repairing accessibility faults, or when designing for Apple platforms or the web.
 ---
 
 # Webcraft
 
-One skill, five jobs. Pick the job, read only the reference it names, and keep the output short.
+One skill, six jobs. Pick the job, read only the reference it names, and keep the output short.
 
 | The request is about | Read | Also use |
 |---|---|---|
@@ -13,6 +13,7 @@ One skill, five jobs. Pick the job, read only the reference it names, and keep t
 | Rebuilding an existing page as editable code | `references/clone-workflow.md` | `audit_page` to compare |
 | Reviewing or building any UI for quality | `references/ui-ux-rules.md`, `references/web-interface-rules.md` | `audit_page` |
 | An iOS, iPadOS, macOS, watchOS, tvOS or visionOS design | `references/apple-hig-pointers.md` | Apple's HIG pages |
+| Repairing accessibility faults | `references/accessibility-repair.md` | `audit_page` before and after |
 | Checking a running page in a browser | `references/playwright-audit.md` | `audit_page` |
 
 ## Working rules
