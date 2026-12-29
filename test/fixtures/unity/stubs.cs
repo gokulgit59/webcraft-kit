@@ -1,0 +1,2 @@
+namespace UnityEngine { public class MonoBehaviour {} public static class Application { public static string persistentDataPath = "."; } public static class Debug { public static void Log(object o){} } }
+namespace Unity.Profiling { public struct ProfilerCategory { public static ProfilerCategory Internal, Memory, Render; } public struct ProfilerRecorder : System.IDisposable { public long LastValue; public static ProfilerRecorder StartNew(ProfilerCategory c, string n) => default(ProfilerRecorder); public void Dispose(){} } }
