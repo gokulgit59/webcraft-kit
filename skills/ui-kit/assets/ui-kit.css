@@ -1,0 +1,199 @@
+/* ui-kit: one family of buttons, a twelve column sheet of cards, two type families, colour by role.
+   MIT, Gokul Senthil. Taken from his portfolio's own styles and renamed.
+
+   Fonts are not included. The kit is drawn for Bricolage Grotesque (headings) and Instrument Sans (everything else),
+   both under the SIL Open Font License. Without them the fallbacks are used. To add them:
+   npm i @fontsource-variable/bricolage-grotesque @fontsource-variable/instrument-sans */
+
+:root {
+  --font-text: 'Instrument Sans Variable', 'Instrument Sans', 'Helvetica Neue', Arial, sans-serif;
+  --font-head: 'Bricolage Grotesque Variable', 'Bricolage Grotesque', 'Arial Narrow', Arial, sans-serif;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --gap: clamp(10px, 1.1vw, 18px);
+  --pad: clamp(18px, 2vw, 34px);
+  --in: clamp(8px, 0.8vw, 12px);
+  --round: 8px;
+  --page: 1520px;
+  --edge: max(clamp(12px, 4vw, 96px), (100% - var(--page)) / 2);
+
+  /* colour roles: name what a colour is for, never what it looks like */
+  --ground: #CBC1B0;   /* behind the cards, darker than they are */
+  --panel: #F7F3EA;    /* a card */
+  --tint: #E9E4EC;     /* a second kind of card */
+  --edge-c: #AFA496;   /* card border */
+  --ink: #29285F;      /* words */
+  --muted: #4A486F;    /* quieter words, still 4.5:1 on panel, tint and ground */
+  --head: #393883;     /* headings */
+  --deep: #2A296A;     /* the dark band */
+  --line: rgb(41 40 95 / 0.25);
+  --focus: #393883;
+  --bf: #393883;       /* button fill */
+  --bt: #F7F3EA;       /* words on the fill */
+  --bd: #625FB4;       /* the disc on a main button */
+  --ba: #F7F3EA;       /* arrow and words on the disc */
+}
+:root[data-look='natural'] {
+  --ground: #B9D3DD; --panel: #FFFBF1; --tint: #EBF3DC; --edge-c: #9DBAC6; --ink: #17384A; --muted: #3E5763;
+  --head: #1F5A2B; --deep: #0C4A66; --line: rgb(23 56 74 / 0.25); --focus: #0B5C80;
+  --bf: #0C4A66; --bt: #FFFBF1; --bd: #A8400B; --ba: #FFFBF1;
+}
+
+/* ---------- base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--ground); color: var(--ink); -webkit-text-size-adjust: 100%; }
+body { margin: 0; font-family: var(--font-text); font-size: 1.0625rem; line-height: 1.5; }
+h1, h2, h3, h4, p, ul, ol, dl, figure, dd { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+img, video, canvas, svg { display: block; max-width: 100%; }
+img { height: auto; }
+a { color: inherit; }
+button, input { font: inherit; color: inherit; }
+button { background: none; border: 0; padding: 0; cursor: pointer; }
+h1, h2, h3 { font-family: var(--font-head); font-weight: 700; font-stretch: 88%; letter-spacing: -0.015em; line-height: 1.04; text-wrap: balance; color: var(--head); }
+h1 { font-size: clamp(3rem, min(5.6vw, 15svh), 6rem); line-height: 0.94; letter-spacing: -0.025em; }
+h2 { font-size: clamp(1.625rem, 2.1vw, 2.25rem); }
+h3 { font-size: 1.375rem; line-height: 1.1; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: fixed; left: 16px; top: 8px; z-index: 100; padding: 10px 14px; background: var(--deep); color: #FFFBF1; transform: translateY(-200%); }
+.skip:focus { transform: none; }
+
+/* ---------- buttons: one family. A pill or a circle, and one arrow that runs through its disc ---------- */
+.btn, .chip, .icon-btn, .row { font-family: var(--font-text); text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.btn { position: relative; isolation: isolate; overflow: hidden; display: inline-flex; flex: none; align-items: center; justify-content: space-between; gap: 14px; min-height: 44px; padding: 0 5px 0 20px; border-radius: 22px; font-size: 1rem; font-weight: 600; line-height: 1; white-space: nowrap; transition: scale 160ms var(--ease); }
+.btn::after { content: ''; position: absolute; inset: 0; border: 1px solid currentColor; border-radius: inherit; opacity: 0.42; transition: opacity 200ms; pointer-events: none; }
+.btn:active, .chip:active { scale: 0.97; }
+.icon-btn:active { scale: 0.92; }
+.disc { position: relative; flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; transition: background-color 220ms, color 220ms; }
+.disc::before { content: ''; position: absolute; inset: 0; border: 1px solid currentColor; border-radius: 50%; opacity: 0.42; }
+.glyph { position: relative; display: block; width: 16px; height: 16px; overflow: hidden; }
+.glyph svg, .icon-btn svg, .disc > svg { width: 16px; height: 16px; max-width: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.glyph svg { position: absolute; inset: 0; transition: translate 340ms var(--ease); }
+/* the second arrow waits behind the edge, on the side the first one comes from */
+.glyph[data-way='out'] svg + svg { translate: -110% 110%; }
+.glyph[data-way='on'] svg + svg { translate: -110% 0; }
+.glyph[data-way='back'] svg + svg { translate: 110% 0; }
+.btn[data-bare] { padding: 0 20px; justify-content: center; }
+/* the main one: full, and its disc runs over it. One in a group. */
+.btn-main { background: var(--bf); color: var(--bt); }
+.btn-main::after { display: none; }
+.btn-main::before { content: ''; position: absolute; z-index: -1; inset: -1px; background: var(--bd); clip-path: circle(17px at calc(100% - 23px) 50%); transition: clip-path 460ms var(--ease); }
+.btn-main > span:first-child { background: linear-gradient(90deg, var(--bt) 50%, var(--ba) 50%) 0 0 / 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; padding-block: 0.3em; transition: background-position 370ms var(--ease); }
+.btn-main .disc { color: var(--ba); }
+.btn-main .disc::before { display: none; }
+/* the way back points back: its disc leads */
+.btn[data-back] { flex-direction: row-reverse; padding: 0 20px 0 5px; }
+.btn-main[data-back]::before { clip-path: circle(17px at 23px 50%); }
+.btn-main[data-back] > span:first-child { background-image: linear-gradient(90deg, var(--ba) 50%, var(--bt) 50%); background-position: 100% 0; }
+.btns { display: flex; flex-wrap: wrap; gap: 12px; }
+
+/* a quiet one among many of its kind */
+.chip { position: relative; display: inline-flex; align-items: center; justify-content: center; min-width: 44px; height: 38px; padding: 0 15px; border-radius: 19px; background: color-mix(in srgb, currentColor 10%, transparent); font-size: 1rem; font-weight: 550; line-height: 1.3; white-space: nowrap; transition: background-color 220ms, color 220ms, scale 160ms var(--ease); }
+.chip::after { content: ''; position: absolute; inset: -4px -2px; border-radius: 22px; } /* 46px to tap */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip span { display: block; height: 1.3em; overflow: hidden; }
+.chip b { position: relative; display: block; font-weight: inherit; transition: translate 300ms var(--ease); }
+.chip b::after { content: attr(data-t); content: attr(data-t) / ''; position: absolute; left: 0; top: 100%; }
+
+/* only a sign: play, pause, close, back. Always with aria-label. */
+.icon-btn { position: relative; isolation: isolate; flex: none; display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; transition: color 200ms, scale 160ms var(--ease); }
+.icon-btn::before { content: ''; position: absolute; z-index: -1; inset: 0; border-radius: 50%; background: var(--bf); scale: 0; transition: scale 300ms var(--ease); }
+.icon-btn::after { content: ''; position: absolute; inset: 0; border: 1px solid currentColor; border-radius: 50%; opacity: 0.42; }
+
+/* a whole line that is a door */
+.row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; width: 100%; min-height: 58px; padding: 8px 12px; border-radius: 10px; transition: background-color 200ms; }
+.row-t { min-width: 0; transition: translate 300ms var(--ease); }
+.rows li + li { border-top: 1px solid var(--line); }
+/* the words of a row start where the card's heading does */
+.card-text > .rows { width: calc(100% + 24px); margin-inline: -12px; }
+
+/* ---------- the sheet and its cards: one idea, its words and its picture in one card. No holes. ---------- */
+.sheet { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--gap); padding: var(--gap) var(--edge); }
+.card { grid-column: span 12; min-width: 0; display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--edge-c); border-radius: var(--round); box-shadow: 0 1px 2px rgb(23 40 60 / 0.08); overflow: hidden; }
+.card[data-tone='tint'] { background: var(--tint); }
+.card-media { min-width: 0; padding: var(--in); }
+.card-media img, .card-media video { width: 100%; border-radius: 5px; }
+/* everything read or pressed starts on the line of the card's heading */
+.card-text { flex: 1; min-width: 0; padding: var(--pad); display: flex; flex-direction: column; align-items: flex-start; }
+.card-text > p { margin-top: 0.75rem; max-width: 36em; line-height: 1.55; text-wrap: pretty; }
+.card-text > .label { color: var(--muted); font-size: 0.9375rem; }
+.card-text > :is(.btns, .chips) { margin-top: 20px; }
+@media (min-width: 700px) {
+  .card[data-span='3'], .card[data-span='4'], .card[data-span='5'], .card[data-span='6'], .card[data-span='7'] { grid-column: span 6; }
+}
+@media (min-width: 900px) {
+  .card[data-put='left'], .card[data-put='right'] { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: center; }
+  .card[data-put='right'] { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+  .card[data-put='right'] > .card-media { order: 2; }
+}
+@media (min-width: 1100px) {
+  .card[data-span='3'] { grid-column: span 3; } .card[data-span='4'] { grid-column: span 4; } .card[data-span='5'] { grid-column: span 5; }
+  .card[data-span='6'] { grid-column: span 6; } .card[data-span='7'] { grid-column: span 7; } .card[data-span='8'] { grid-column: span 8; }
+}
+.card[data-span='8'], .card[data-span='12'] { grid-column: 1 / -1; }
+@media (min-width: 1100px) { .card[data-span='8'] { grid-column: span 8; } }
+
+/* the dark band: the same words and buttons, printed the other way round */
+.band { --ink: #F4F0E7; --head: #F4F0E7; --muted: #C9C6E0; --line: rgb(239 233 222 / 0.3); --focus: #F4F0E7; --bf: #F4F0E7; --bt: #2A296A; background: var(--deep); color: var(--ink); border-radius: var(--round); padding: var(--pad); }
+:root[data-look='natural'] .band { --ink: #FFF8EC; --head: #FFF8EC; --muted: #C9DEE6; --focus: #FFF8EC; --bf: #FFFBF1; --bt: #0C4A66; }
+
+.band > p { margin-top: 1.25rem; max-width: 36em; }
+.band > .btns { margin-top: 20px; }
+
+/* ---------- drawn controls, never the browser's own ---------- */
+input[type='range'] { --k: 20px; -webkit-appearance: none; appearance: none; height: 44px; margin: 0; background: transparent; cursor: pointer; }
+input[type='range']::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: color-mix(in srgb, var(--ink) 38%, transparent); }
+input[type='range']::-moz-range-track { height: 4px; border-radius: 2px; background: color-mix(in srgb, var(--ink) 38%, transparent); }
+input[type='range']::-webkit-slider-thumb { -webkit-appearance: none; width: var(--k); height: var(--k); margin-top: -8px; border: 0; border-radius: 50%; background: var(--ink); }
+input[type='range']::-moz-range-thumb { width: var(--k); height: var(--k); border: 0; border-radius: 50%; background: var(--ink); }
+.check { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; }
+.check input { -webkit-appearance: none; appearance: none; flex: none; display: grid; place-items: center; width: 22px; height: 22px; margin: 0; border: 1.5px solid var(--ink); border-radius: 6px; background: transparent; }
+.check input::after { content: ''; width: 6px; height: 11px; margin-top: -3px; border: solid var(--panel); border-width: 0 2px 2px 0; rotate: 45deg; opacity: 0; }
+.check input:checked { background: var(--ink); }
+.check input:checked::after { opacity: 1; }
+.field { display: grid; gap: 4px; width: 100%; max-width: 24rem; margin-top: 20px; }
+.field input:not([type='range']) { min-height: 44px; padding: 0 14px; border: 1px solid var(--muted); border-radius: 22px; background: var(--panel); }
+.field input[aria-invalid='true'] { border: 2px solid #9B2C16; }
+.field .error { color: #9B2C16; font-size: 0.9375rem; }
+
+/* ---------- states: pointer, finger, less motion, forced colours ---------- */
+@media (hover: hover) {
+  .btn:hover::after { opacity: 1; }
+  .btn:not(.btn-main):hover .disc, .row:hover .disc { background: var(--bf); color: var(--bt); }
+  .btn[data-bare]:not(.btn-main):hover, .chip:hover { background: var(--bf); color: var(--bt); }
+  .btn-main:not([data-back]):hover::before { clip-path: circle(150% at calc(100% - 23px) 50%); }
+  .btn-main[data-back]:hover::before { clip-path: circle(150% at 23px 50%); }
+  .btn-main:hover > span:first-child { background-position: 100% 0; }
+  .btn-main[data-back]:hover > span:first-child { background-position: 0 0; }
+  .chip:hover b { translate: 0 -100%; }
+  .icon-btn:hover::before { scale: 1; }
+  .icon-btn:hover { color: var(--bt); }
+  .row:hover { background: color-mix(in srgb, currentColor 6%, transparent); }
+  .row:hover .row-t { translate: 4px 0; }
+  :is(.btn, .icon-btn, .row):hover .glyph svg + svg { translate: 0 0; }
+  :is(.btn, .icon-btn, .row):hover .glyph[data-way='out'] svg:first-child { translate: 110% -110%; }
+  :is(.btn, .icon-btn, .row):hover .glyph[data-way='on'] svg:first-child { translate: 110% 0; }
+  :is(.btn, .icon-btn, .row):hover .glyph[data-way='back'] svg:first-child { translate: -110% 0; }
+}
+/* a finger has no hover: the same answer while it presses */
+@media (hover: none) {
+  .btn-main:active::before { clip-path: circle(150% at calc(100% - 23px) 50%); }
+  .btn-main:active > span:first-child { background-position: 100% 0; }
+  .btn:not(.btn-main):active .disc, .row:active .disc, .chip:active { background: var(--bf); color: var(--bt); }
+  .icon-btn:active::before { scale: 1; }
+  .icon-btn:active { color: var(--bt); }
+}
+@media (max-width: 599px) {
+  .btns { flex-direction: column; align-items: stretch; width: 100%; }
+  .btns .btn { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.001ms !important; animation-duration: 0.001ms !important; }
+  .btn, .chip, .icon-btn { scale: none !important; }
+  .glyph svg, .chip b, .row-t { translate: none !important; }
+  .glyph svg + svg, .chip b::after { display: none; }
+}
+@media (forced-colors: active) {
+  .btn-main > span:first-child { background: none; color: ButtonText; }
+  .btn-main::before { display: none; }
+}

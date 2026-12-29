@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ui-kit demo</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="ui-kit.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<main id="main" class="sheet">
+  <header class="band" style="grid-column:1/-1">
+    <h1>Lantern garden</h1>
+    <p>A made-up project, here to show every part of the kit.</p>
+    <ul class="btns">
+      <li><a class="btn btn-main" href="#play"><span>See the parts</span><span class="disc" aria-hidden="true"><span class="glyph" data-way="on"><svg viewBox="0 0 16 16"><path d="M2.5 8h11M9 3.5L13.5 8 9 12.5"/></svg><svg viewBox="0 0 16 16"><path d="M2.5 8h11M9 3.5L13.5 8 9 12.5"/></svg></span></span></a></li>
+      <li><a class="btn" href="https://example.com" target="_blank" rel="noopener noreferrer"><span>Open the source</span><span class="disc" aria-hidden="true"><span class="glyph" data-way="out"><svg viewBox="0 0 16 16"><path d="M4.5 11.5l7-7M5.5 4.5h6v6"/></svg><svg viewBox="0 0 16 16"><path d="M4.5 11.5l7-7M5.5 4.5h6v6"/></svg></span></span></a></li>
+      <li><button class="btn" data-bare type="button" id="look" aria-pressed="false">Natural colours</button></li>
+    </ul>
+  </header>
+
+  <section class="card" id="play" data-span="7">
+    <div class="card-media"><svg viewBox="0 0 160 90" role="img" aria-label="A drawn hill under a round sun"><rect width="160" height="90" fill="var(--tint)"/><circle cx="118" cy="28" r="12" fill="var(--head)"/><path d="M0 90 48 42 84 72 112 54 160 90Z" fill="var(--deep)"/></svg></div>
+    <div class="card-text">
+      <h2>One idea in a card</h2>
+      <p>The picture and the words that belong to it share one border.</p>
+      <ul class="chips" aria-label="Made with">
+        <li><a class="chip" href="#play"><span><b data-t="Canvas">Canvas</b></span></a></li>
+        <li><a class="chip" href="#play"><span><b data-t="CSS">CSS</b></span></a></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="card" data-span="5" data-tone="tint">
+    <div class="card-text">
+      <h2>Controls</h2>
+      <p>Drawn like the buttons.</p>
+      <label class="field">Name of the lantern<input type="text" name="name" autocomplete="off"></label>
+      <label class="field">Brightness<input type="range" min="0" max="10" value="6"></label>
+      <label class="check"><input type="checkbox" checked> Show the glow</label>
+      <p><button class="icon-btn" type="button" aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></button></p>
+    </div>
+  </section>
+
+  <section class="card" data-span="12">
+    <div class="card-text">
+      <h2>Rows</h2>
+      <ul class="rows">
+        <li><a class="row" href="#play"><span class="row-t">A whole line that is a door</span><span class="disc" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M2.5 8h11M9 3.5L13.5 8 9 12.5"/></svg></span></a></li>
+        <li><a class="row" href="#main"><span class="row-t">Back to the top</span><span class="disc" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 13.5v-11M3.5 7L8 2.5 12.5 7"/></svg></span></a></li>
+      </ul>
+    </div>
+  </section>
+</main>
+<script>
+  const look = document.getElementById('look');
+  look.addEventListener('click', () => {
+    const on = look.getAttribute('aria-pressed') !== 'true';
+    look.setAttribute('aria-pressed', String(on));
+    document.documentElement.toggleAttribute('data-look', on);
+    if (on) document.documentElement.setAttribute('data-look', 'natural');
+  });
+</script>
+</body>
+</html>
