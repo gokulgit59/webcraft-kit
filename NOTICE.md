@@ -12,8 +12,12 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
 ## Skills web-3d, shader-port, case-study, readme-doctor
 Written for this repository (MIT). The blend formulas in `skills/shader-port` are the separable blend modes defined in the W3C Compositing and Blending specification (https://www.w3.org/TR/compositing-1/), written here as GLSL. The terrain method described in `skills/web-3d` is CDLOD by Filip Strugar; no code or text of his is included.
 
+## Skills ui-kit, model-3d, unity-performance, ship-check
+Written for this repository (MIT). `skills/ui-kit/assets/ui-kit.css` is taken from the styles of Gokul Senthil's portfolio site. The fonts it names, Bricolage Grotesque and Instrument Sans (SIL Open Font License 1.1), are not included. The `model-3d` scripts call the Python API of Blender (GPL), which you install yourself; no Blender code is included.
+
 ## Playwright
 Apache-2.0, https://github.com/microsoft/playwright. Used as a dependency, not copied.
 
 ## Not included on purpose
+Sculta (GPL-3.0) is a 3D modeling engine that a skill could drive; its text and code are not part of this MIT repository.
 Apple's Human Interface Guidelines and Vercel's Web Interface Guidelines are other parties' content. This kit links to them and carries its own short checklists instead.

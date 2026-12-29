@@ -177,22 +177,36 @@ To remove it: `claude plugin uninstall webcraft-kit@webcraft-kit`.
 
 ### The skills
 
+Each folder has a README with what it does, a tested example and its limits.
+
 | Skill | Use it to |
 |---|---|
-| [`webcraft`](skills/webcraft/SKILL.md) | fix generated-looking UI, rebuild a page as code, check UI and web-interface rules, audit with Playwright |
-| [`web-3d`](skills/web-3d/SKILL.md) | put a three.js scene in a page: budget, late loading, disposal, reduced motion, phones, frame time |
-| [`shader-port`](skills/shader-port/SKILL.md) | move a Unity HLSL or Cg shader to GLSL and check the colours with numbers |
-| [`case-study`](skills/case-study/SKILL.md) | write a project page from true facts only |
-| [`readme-doctor`](skills/readme-doctor/SKILL.md) | fix a README and run every command in it |
+| [`webcraft`](skills/webcraft/README.md) | fix generated-looking UI, rebuild a page as code, check UI rules, repair accessibility faults, audit a page |
+| [`ui-kit`](skills/ui-kit/README.md) | give a site one family of buttons, cards, type and colour, in plain CSS |
+| [`web-3d`](skills/web-3d/README.md) | put a three.js scene in a page: budget, late loading, disposal, reduced motion, phones |
+| [`model-3d`](skills/model-3d/README.md) | make and check 3D models for games and the web with Blender |
+| [`shader-port`](skills/shader-port/README.md) | move a Unity HLSL or Cg shader to GLSL and check the colours with numbers |
+| [`unity-performance`](skills/unity-performance/README.md) | make a Unity project faster by measuring, one change at a time |
+| [`ship-check`](skills/ship-check/README.md) | check a built site for broken links, missing tags and secrets before it goes live |
+| [`case-study`](skills/case-study/README.md) | write a project page from true facts only |
+| [`readme-doctor`](skills/readme-doctor/README.md) | fix a README and run every command in it |
+| [`job-hunt-india`](skills/job-hunt-india/README.md) | search and draft applications for jobs in India; it does not use the MCP server |
 
-The plugin also includes `job-hunt-india`, described below.
-
-To copy a single skill without the plugin:
+To install one skill without the rest, copy its folder:
 
 ```bash
 mkdir -p ~/.claude/skills
-cp -r skills/web-3d ~/.claude/skills/
+cp -r skills/ui-kit ~/.claude/skills/
 ```
+
+or install it as its own plugin:
+
+```bash
+claude plugin marketplace add gokulgit59/webcraft-kit
+claude plugin install ui-kit@webcraft-kit
+```
+
+Install either `webcraft-kit` or single skills, not both, so that none is listed twice.
 
 ### Claude Desktop
 
@@ -225,11 +239,10 @@ Set `WEBCRAFT_CHROMIUM=/path/to/chrome` in the server's environment.
 npm test
 ```
 
-The tests run each check against a small page with the fault and one without it (`test/pages.mjs`), and the whole audit against the clean and broken pages in `test/fixtures`. They call the server over stdio, run the command, and audit the report with the tool itself. They need the Chromium from the install step and took three and a half to four and a half minutes on a shared 2-core machine.
+The tests run each check against a small page with the fault and one without it (`test/pages.mjs`), and the whole audit against the clean and broken pages in `test/fixtures`. They call the server over stdio, run the command, and audit the report with the tool itself. They also check every skill folder and run its scripts on sound and broken input; the ones written in Python are skipped where there is no Python. The Blender scripts have their own test, which needs `pip install bpy`: `python test/model_3d.py`. They need the Chromium from the install step and took three and a half to four and a half minutes on a shared 2-core machine.
 
 ## Also in this repo
 
-- `skills/job-hunt-india`: a separate chat-only job-hunt skill for roles in India. It does not use the MCP server. To install it, copy the folder into `~/.claude/skills/` like the skills above; the plugin already includes it.
 - [`demos/terrain`](demos/terrain): a CDLOD terrain renderer in one HTML file.
 
 ## Licences

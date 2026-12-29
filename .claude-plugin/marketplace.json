@@ -1,12 +1,65 @@
 {
   "name": "webcraft-kit",
-  "description": "The webcraft-kit plugin: skills and an MCP server for web pages.",
-  "owner": { "name": "Gokul Senthil", "url": "https://github.com/gokulgit59" },
+  "description": "The webcraft-kit plugin, and each of its skills on its own.",
+  "owner": {
+    "name": "Gokul Senthil",
+    "url": "https://github.com/gokulgit59"
+  },
   "plugins": [
     {
       "name": "webcraft-kit",
       "source": "./",
-      "description": "Skills for building and checking web pages, and an MCP server that reports what is broken on one."
+      "description": "All the skills, and an MCP server that reports what is broken on a web page."
+    },
+    {
+      "name": "webcraft",
+      "source": "./skills/webcraft",
+      "description": "Fix, clone, review and audit web interfaces, and repair accessibility faults."
+    },
+    {
+      "name": "ui-kit",
+      "source": "./skills/ui-kit",
+      "description": "One button family, cards on a twelve column sheet, a type pair and colour roles, in plain CSS."
+    },
+    {
+      "name": "web-3d",
+      "source": "./skills/web-3d",
+      "description": "A three.js scene in a page that stays fast and works on phones."
+    },
+    {
+      "name": "model-3d",
+      "source": "./skills/model-3d",
+      "description": "3D models for games and the web with Blender, with a check script."
+    },
+    {
+      "name": "shader-port",
+      "source": "./skills/shader-port",
+      "description": "Port Unity HLSL shaders to GLSL and check the colours with numbers."
+    },
+    {
+      "name": "unity-performance",
+      "source": "./skills/unity-performance",
+      "description": "Measure first, change one thing, report before and after."
+    },
+    {
+      "name": "ship-check",
+      "source": "./skills/ship-check",
+      "description": "Check a built static site before it goes live."
+    },
+    {
+      "name": "case-study",
+      "source": "./skills/case-study",
+      "description": "A project page from true facts only."
+    },
+    {
+      "name": "readme-doctor",
+      "source": "./skills/readme-doctor",
+      "description": "Fix a README and run every command in it."
+    },
+    {
+      "name": "job-hunt-india",
+      "source": "./skills/job-hunt-india",
+      "description": "Job hunt for roles in India; nothing is sent without approval."
     }
   ]
 }
